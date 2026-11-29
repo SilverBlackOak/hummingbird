@@ -6,9 +6,6 @@ $script:foxP0Pose=${function:Update-FoxPoseMotionV34}
 $script:foxP0Appearance=${function:Set-FoxAppearanceDesktop}
 function Initialize-FoxAutonomyPhysics {
  & $script:foxP0Initialize
- foreach($pair in @{Grounded=$true;FlightPhase='grounded';VerticalVelocity=0.0;PendingAction=$null;PendingAppearance=$null;LandingUntil=0.0;PreviousAction='idle';DragPressPointer=$null;MotionCorrections=0}.GetEnumerator()){
-  $script:fox | Add-Member NoteProperty $pair.Key $pair.Value -Force
- }
 }
 function Set-FoxAppearance([int]$size,[string]$color,[string]$style){
  if($script:fox.Dragging -or $script:fox.Jump -or $script:fox.FlightPhase -eq 'landing'){

@@ -77,13 +77,24 @@ function Update-FoxWorld {
 
 
 
+function New-FoxRuntimeState {
+ return [pscustomobject]@{
+  X=200.0;Y=200.0;Ground=310.0;Facing=1;Action='idle';Born=0.0;Until=0.0;Rest=$false;Dragging=$false;SuppressClick=$false;PressAt=0.0;Offset=[Windows.Point]::new(0,0);PauseUntil=0.0;Jump=$null;TargetX=0.0;TailCenter=0.0;TailGround=0.0;ScreenSignature='';Poses=$null;HeartAt=-10000.0;NextHeart=20000.0;NextScreen=0.0;LastTime=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
+  Stride=0.0;TravelSpeed=0.0;Speed=90.0;Velocity=0.0;LastPose=$null;NextSpeed=0.0;NextCursor=20000.0;CursorVisit=$null;Support=$null;Route=$null;Moving=$false;LastMotion=0.0;SupportPoll=0.0;WakeFrom=0
+  WalkPhaseV30=0.0;WalkMode='travel';WalkStopPhase=$null;WalkStopX=$null;WalkAfter=$null;WalkHoldUntil=$null;WalkSavedTarget=$null;WalkEntryPhase=$null;WalkEntryUntil=$null;WalkBlockedAt=$null;WalkLand=0.0;WalkDisplayX=$null;WalkRenderedPose=$null
+  Grounded=$true;FlightPhase='grounded';VerticalVelocity=0.0;PendingAction=$null;PendingAppearance=$null;LandingUntil=0.0;PreviousAction='idle';DragPressPointer=$null;MotionCorrections=0
+  NextRoar=0.0;RoarNextNote=0.0;RoarLastNote=-1;RoarFrame=0
+ }
+}
+
 function Invoke-FoxRuntime([bool]$test=$false){
  $script:screens=@(Get-FoxDisplays);$script:foxWindow=[Windows.Window]::new();$script:foxWindow.Title='Desktop Companions - '+$script:companionSettings.PetName+' the fox';$script:foxWindow.WindowStyle='None';$script:foxWindow.ResizeMode='NoResize';$script:foxWindow.AllowsTransparency=$true;$script:foxWindow.Background=[Windows.Media.Brushes]::Transparent;$script:foxWindow.Topmost=$true;$script:foxWindow.ShowInTaskbar=$false
  $script:foxCanvas=[Windows.Controls.Canvas]::new();$script:foxWindow.Content=$script:foxCanvas
  $script:foxImage=New-PetImage (Get-FoxFrames $script:companionSettings.Palette).idle[0] 150 (150*180/256);$script:foxImage.IsHitTestVisible=$true;$script:foxImage.Stretch='Uniform';$script:foxImage.RenderTransformOrigin=[Windows.Point]::new(.5,.5);$script:foxImage.Cursor=[Windows.Input.Cursors]::Hand;$script:foxImage.ToolTip='Click for affection. Double-click to Rest. Drag to move, or hold 0.5 seconds. Right-click for actions.';$script:foxCanvas.Children.Add($script:foxImage) | Out-Null
  $script:foxZzz=New-FoxSleepLetters;$script:foxCanvas.Children.Add($script:foxZzz) | Out-Null
  $script:foxHearts=New-RetroText ([string][char]0x2665) 22;$script:foxHearts.Foreground=Get-RetroBrush '#F06788';$script:foxHearts.IsHitTestVisible=$false;$script:foxHearts.Visibility='Collapsed';$script:foxCanvas.Children.Add($script:foxHearts) | Out-Null
- $script:fox=[pscustomobject]@{X=200.0;Y=200.0;Ground=310.0;Facing=1;Action='idle';Born=0.0;Until=0.0;Rest=$false;Dragging=$false;SuppressClick=$false;PressAt=0.0;Offset=[Windows.Point]::new(0,0);PauseUntil=0.0;Jump=$null;TargetX=0.0;TailCenter=0.0;TailGround=0.0;ScreenSignature='';Poses=$null;HeartAt=-10000.0;NextHeart=20000.0;NextScreen=0.0;LastTime=$script:desktopContext.Clock.Elapsed.TotalMilliseconds}
+ $script:fox=New-FoxRuntimeState
+ if($test){Test-FoxRuntimeStateInitialization}
  $script:foxHandle=[IntPtr]::Zero;Initialize-FoxAutonomy;Update-FoxWorld;Set-FoxAppearance $script:companionSettings.SizeIndex $script:companionSettings.Palette $script:companionSettings.BirdStyle
  $b=Get-FoxBounds;$ground=(Get-FoxGrounds $b)[2];$script:fox.Ground=$ground;Set-FoxPosition ($b.Left+$b.Width*.45) ($ground-$script:foxImage.Height*164/180);Set-FoxAction 'idle' 2
  $script:foxMenu=[Windows.Controls.ContextMenu]::new();$script:foxMenu.FontSize=11.7;$script:foxImage.ContextMenu=$script:foxMenu

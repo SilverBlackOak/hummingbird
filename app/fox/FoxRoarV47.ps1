@@ -67,7 +67,7 @@ function Update-FoxRoarNotes([double]$now){
  }
 }
 $script:foxV47Initialize=${function:Initialize-FoxAutonomyPhysics}
-function Initialize-FoxAutonomy {& $script:foxV47Initialize;foreach($p in @{NextRoar=0.0;RoarNextNote=0.0;RoarLastNote=-1;RoarFrame=0}.GetEnumerator()){$script:fox|Add-Member NoteProperty $p.Key $p.Value -Force}}
+function Initialize-FoxAutonomy {& $script:foxV47Initialize}
 $script:foxV47Action=${function:Set-FoxActionStationary}
 function Set-FoxAction([string]$action,[double]$seconds=0){
  if($script:fox.Action -eq 'roar' -and $action -ne 'roar' -and -not $script:fox.Jump){$script:fox.LastPose=$script:fox.Poses.idle[0]}

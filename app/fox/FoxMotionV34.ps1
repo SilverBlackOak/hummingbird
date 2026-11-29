@@ -2,11 +2,6 @@
 $script:foxV34Settle=${function:Start-FoxSettleGround}
 function Initialize-FoxAutonomyMotionV34 {
  & $script:foxV34Initialize
- foreach($key in @('WalkMode','WalkStopPhase','WalkStopX','WalkAfter','WalkHoldUntil','WalkSavedTarget','WalkEntryPhase','WalkEntryUntil','WalkBlockedAt','WalkLand','WalkDisplayX','WalkRenderedPose')){
-  $script:fox|Add-Member NoteProperty $key $null -Force
- }
- $script:fox.WalkMode='travel'
- $script:fox.WalkLand=0.0
 }
 function Set-FoxActionMotionV34([string]$action,[double]$seconds=0){
  $f=$script:fox;$old=$f.Action

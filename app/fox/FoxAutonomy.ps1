@@ -24,8 +24,6 @@ public static class FoxWindows {
 }
 '@
 function Initialize-FoxAutonomyGround {
- $properties=@{Stride=0.0;TravelSpeed=0.0;Speed=90.0;Velocity=0.0;LastPose=$null;NextSpeed=0.0;NextCursor=20000.0;CursorVisit=$null;Support=$null;Route=$null;Moving=$false;LastMotion=0.0;SupportPoll=0.0;WakeFrom=0}
- foreach($key in $properties.Keys){$script:fox | Add-Member NoteProperty $key $properties[$key] -Force}
  $script:foxSupports=@();$script:foxSurfaceTest=$null
  $script:fox.NextCursor=20000+$script:desktopContext.Random.Next(15000)
 }
