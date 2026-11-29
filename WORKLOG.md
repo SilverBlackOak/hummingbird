@@ -4,6 +4,8 @@
 
 - Moved fox autonomous activity selection into `app/fox/FoxBehaviorPolicy.ps1`. Kept the original selection bands, timing, cooldown handling, and random draw order. Added checks for all 100 roll values and invalid bounds. Preserved the chooser, art, and behavior output.
 - Built the packaged app and ran the packaged fox-to-bird-to-fox switch check and hummingbird interaction check. All commands exited with code 0.
+- Moved hummingbird autonomous schedule checks into `app/bird/BirdBehaviorPolicy.ps1`. Kept their order, eligibility conditions, timer resets, and random calls. Added an interaction test for the locked-state priority gate.
+- Rebuilt the package and reran the PowerShell parse check, fox-to-bird-to-fox switch check, and hummingbird interaction check. All checks passed.
 - Added project-level Codex orchestration instructions and custom `developer`, `styler`, and `verifier` agents. Set Luna at medium reasoning effort and a three-agent concurrency limit.
 - Added README guidance for loading the project-scoped workflow in a trusted Codex session.
 - Moved the detailed sub-agent instructions into editable Markdown files. Kept TOML files as Codex agent registrations.
@@ -20,6 +22,7 @@
 ## Open work
 
 - Continue separating bird and fox behavior policy from movement and frame updates; separate shared runtime state from the two animal controllers.
+- Expand bird autonomous-policy tests to cover unlocked choices and cursor-coordinate conversion.
 - Investigate the intermittent one-pixel butterfly drag assertion from an earlier baseline run. A later focused run passed.
 - Validate mixed-DPI and multi-monitor behavior on physical displays.
 - Decide and implement preference persistence.

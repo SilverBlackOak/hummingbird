@@ -28,7 +28,7 @@ These checks create real desktop windows and test mouse capture. The switch chec
 - `app/Start.ps1` loads shared services, chooser code, animal modules, and dispatch.
 - `app/desktop` contains startup interop and screen setup.
 - `app/session` contains companion selection and switching.
-- `app/bird` contains hummingbird runtime and interactions.
+- `app/bird` contains hummingbird behavior policy, runtime, and interactions.
 - `app/fox` contains fox behavior policy, art, movement, physics, dragging, and roar behavior.
 - `app/ui` contains the chooser and shared presentation code.
 - `app/assets` contains the images and sounds used by the app.

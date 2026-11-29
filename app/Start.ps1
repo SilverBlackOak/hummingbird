@@ -15,6 +15,7 @@ $script:root = $PSScriptRoot
 . (Join-Path $script:root 'bird/BranchRoutines.ps1')
 . (Join-Path $script:root 'bird/BumblebeeFlowers.ps1')
 . (Join-Path $script:root 'bird/ItemDragging.ps1')
+. (Join-Path $script:root 'bird/BirdBehaviorPolicy.ps1')
 . (Join-Path $script:root 'ui/AnimalMenu.ps1')
 . (Join-Path $script:root 'fox/FoxArt.ps1')
 . (Join-Path $script:root 'fox/FoxArtV15.ps1')
@@ -51,6 +52,9 @@ if ($FoxTest) {
     . (Join-Path $script:root 'tests/FoxCarryTestsV46.ps1')
     . (Join-Path $script:root 'tests/FoxRoarTestsV47.ps1')
     . (Join-Path $script:root 'tests/FoxReturnTestsV48.ps1')
+}
+if ($InteractionTest) {
+    . (Join-Path $script:root 'tests/BirdBehaviorPolicyTests.ps1')
 }
 . (Join-Path $script:root 'session/Select-Companion.ps1')
 if ($script:selectionCancelled) { exit 0 }

@@ -332,12 +332,7 @@ $tick.Add_Tick({
     elseif ($now -gt $script:spiderUntil) { Save-Bird }
   }
   elseif ($script:spiderActive -and $script:spiderPhase -eq 'counter' -and -not $menuPaused) { Update-CounterChase $dt $elapsed }
-  if ($now -gt $script:nextPlay -and -not $script:itemDrag -and -not $locked -and -not $script:spiderActive -and $script:foodItems.Count -eq 0) { Start-NaturePlay 'Butterflies'; $script:nextPlay = $now.AddMinutes(2) }
-  if ($now -gt $script:nextNatureVisit -and -not $locked -and -not $script:spiderActive -and -not $script:gift -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0) { Start-NaturePlay $(if ($script:random.Next(2) -eq 0) { 'Butterflies' } else { 'Leaves' }); $script:nextNatureVisit=$now.AddSeconds(75+$script:random.Next(60)) }
-  if ($now -gt $script:nextCursorVisit -and -not $locked -and -not $script:spiderActive -and -not $script:gift -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0 -and -not $script:cursorVisit) { Start-CursorVisit ($cursor.X-$left) ($cursor.Y-$top) }
-  if ($now -gt $script:nextWaterfall -and -not $script:itemDrag -and -not $locked) { Start-Waterfall; $script:nextWaterfall = $now.AddMinutes(5) }
-  if ($now -gt $script:nextSpider -and -not $script:itemDrag -and -not $locked) { Start-Spider; $script:nextSpider = $now.AddMinutes(8 + $script:random.NextDouble()*4) }
-  if ($now -gt $script:nextNap -and -not $locked -and -not $script:spiderActive -and $script:foodItems.Count -eq 0 -and -not $script:gift -and $script:playSprites.Count -eq 0 -and -not $script:cursorVisit) { $seconds = if ($script:random.Next(4) -eq 0) { 5 } else { 15 }; Show-State 'sleeping' 'Z z'; $script:stateUntil=$now.AddSeconds($seconds); $script:nextNap=$now.AddSeconds(75+$script:random.Next(75)) }
+  Update-BirdBehaviorPolicy $now $locked $cursor.X $cursor.Y
   if ($script:handle -ne [IntPtr]::Zero) {
     $nearBird = ($cursor.X -ge ($left + $bx - 10) -and $cursor.X -le ($left + $bx + $bird.Width+10) -and $cursor.Y -ge ($top + $by - 10) -and $cursor.Y -le ($top + $by + $bird.Height+10))
     $nearSpider = $false
@@ -369,7 +364,7 @@ $window.Add_Loaded({ $tick.Start()
       $script:dragPreflightTimer=[Windows.Threading.DispatcherTimer]::new();$script:dragPreflightTimer.Interval=[timespan]::FromMilliseconds(1200)
       $script:dragPreflightTimer.Add_Tick({param($sender,$eventArgs)$sender.Stop();Test-ItemDragging;Start-ItemDragLiveTest});$script:dragPreflightTimer.Start();return
     }
-    if ($InteractionTest) { Start-InteractionTest; return }
+    if ($InteractionTest) { Test-BirdBehaviorPolicy; Start-InteractionTest; return }
     $script:smokeTimer = [System.Windows.Threading.DispatcherTimer]::new(); $script:smokeTimer.Interval = [TimeSpan]::FromSeconds(8)
     $script:smokeTimer.Add_Tick({ param($sender,$eventArgs) $sender.Stop()
       if ($script:eatenCount -ne 3 -or $script:foodItems.Count -ne 0) { throw 'Bird failed to collect three food items.' }
