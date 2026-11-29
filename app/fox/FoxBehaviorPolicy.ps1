@@ -10,14 +10,26 @@ function Get-FoxBehaviorChoice([int]$roll) {
  return 'idle-short'
 }
 
-function Choose-FoxActivity {
- $choice=Get-FoxBehaviorChoice ($script:desktopContext.Random.Next(100));$now=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
+function New-FoxBehaviorCommand([string]$choice,[double]$now,[double]$nextRoar,[System.Random]$random) {
  switch($choice){
-  'idle-long'{Set-FoxAction 'idle' (2+$script:desktopContext.Random.Next(4))}
-  'roar'{if($now -ge $script:fox.NextRoar){Set-FoxAction 'roar'}else{Set-FoxAction 'idle' 2}}
-  'run'{Set-FoxAction 'run' (3+$script:desktopContext.Random.Next(4))}
-  'jump'{Start-FoxJump}
-  'sleep'{Set-FoxAction 'sleep' 12}
-  default{Set-FoxAction 'idle' 2}
+  'idle-long'{return [pscustomobject]@{Action='idle';Seconds=(2+$random.Next(4))}}
+  'roar'{if($now -ge $nextRoar){return [pscustomobject]@{Action='roar';Seconds=0.0}};return [pscustomobject]@{Action='idle';Seconds=2.0}}
+  'run'{return [pscustomobject]@{Action='run';Seconds=(3+$random.Next(4))}}
+  'jump'{return [pscustomobject]@{Action='jump';Seconds=$null}}
+  'sleep'{return [pscustomobject]@{Action='sleep';Seconds=12.0}}
+  default{return [pscustomobject]@{Action='idle';Seconds=2.0}}
  }
+}
+
+function Invoke-FoxBehaviorCommand($command) {
+ if($null -eq $command){throw 'Fox behavior command is required.'}
+ if($command.Action -eq 'jump'){Start-FoxJump;return}
+ if($command.Action -notin @('idle','roar','run','sleep')){throw ('Unsupported fox behavior action: '+$command.Action)}
+ Set-FoxAction ([string]$command.Action) ([double]$command.Seconds)
+}
+
+function Choose-FoxActivity {
+ $roll=$script:desktopContext.Random.Next(100);$choice=Get-FoxBehaviorChoice $roll;$now=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
+ $command=New-FoxBehaviorCommand $choice $now $script:fox.NextRoar $script:desktopContext.Random
+ Invoke-FoxBehaviorCommand $command
 }

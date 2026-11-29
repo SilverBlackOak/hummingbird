@@ -53,6 +53,7 @@ if ($FoxTest) {
     . (Join-Path $script:root 'tests/FoxRoarTestsV47.ps1')
     . (Join-Path $script:root 'tests/FoxReturnTestsV48.ps1')
     . (Join-Path $script:root 'tests/FoxRuntimeStateTests.ps1')
+    . (Join-Path $script:root 'tests/FoxBehaviorCommandTests.ps1')
 }
 if ($InteractionTest) {
     . (Join-Path $script:root 'tests/BirdBehaviorPolicyTests.ps1')

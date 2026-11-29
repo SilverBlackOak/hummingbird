@@ -94,7 +94,7 @@ function Invoke-FoxRuntime([bool]$test=$false){
  $script:foxZzz=New-FoxSleepLetters;$script:foxCanvas.Children.Add($script:foxZzz) | Out-Null
  $script:foxHearts=New-RetroText ([string][char]0x2665) 22;$script:foxHearts.Foreground=Get-RetroBrush '#F06788';$script:foxHearts.IsHitTestVisible=$false;$script:foxHearts.Visibility='Collapsed';$script:foxCanvas.Children.Add($script:foxHearts) | Out-Null
  $script:fox=New-FoxRuntimeState
- if($test){Test-FoxRuntimeStateInitialization}
+ if($test){Test-FoxRuntimeStateInitialization;Test-FoxBehaviorCommands}
  $script:foxHandle=[IntPtr]::Zero;Initialize-FoxAutonomy;Update-FoxWorld;Set-FoxAppearance $script:companionSettings.SizeIndex $script:companionSettings.Palette $script:companionSettings.BirdStyle
  $b=Get-FoxBounds;$ground=(Get-FoxGrounds $b)[2];$script:fox.Ground=$ground;Set-FoxPosition ($b.Left+$b.Width*.45) ($ground-$script:foxImage.Height*164/180);Set-FoxAction 'idle' 2
  $script:foxMenu=[Windows.Controls.ContextMenu]::new();$script:foxMenu.FontSize=11.7;$script:foxImage.ContextMenu=$script:foxMenu
