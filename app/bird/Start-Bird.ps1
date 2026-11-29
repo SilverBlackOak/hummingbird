@@ -1,4 +1,11 @@
 ﻿
+$script:birdRuntime = [pscustomobject]@{
+  State='idle'; StateUntil=[datetime]::MaxValue; TargetX=0.0; TargetY=0.0
+  HoverUntil=[datetime]::MinValue; Facing=1; Dragging=$false
+  PressAt=[datetime]::MinValue; DragOffset=[System.Windows.Point]::new(0,0)
+  LastFrameTime=0; EatenCount=0
+}
+
 $window = [System.Windows.Window]::new()
 $window.Left = $left; $window.Top = $top
 $window.Width = $right - $left; $window.Height = $bottom - $top
@@ -36,8 +43,8 @@ $bird.RenderTransform = [System.Windows.Media.ScaleTransform]::new(1, 1)
 $bird.ToolTip = 'Click for hearts. Hold for 0.5 seconds to drag. Right-click for the menu.'
 $canvas.Children.Add($bird) | Out-Null
 Set-Position $bird ($window.Width / 2) ($window.Height / 2)
-$script:targetX = [System.Windows.Controls.Canvas]::GetLeft($bird)
-$script:targetY = [System.Windows.Controls.Canvas]::GetTop($bird)
+$script:birdRuntime.TargetX = [System.Windows.Controls.Canvas]::GetLeft($bird)
+$script:birdRuntime.TargetY = [System.Windows.Controls.Canvas]::GetTop($bird)
 
 $effects = [System.Windows.Controls.TextBlock]::new()
 $effects.FontFamily = [System.Windows.Media.FontFamily]::new('Segoe UI Emoji')
@@ -83,7 +90,7 @@ function Show-State([string]$name, [string]$mark) {
   if($name -eq 'sleeping' -and $script:branchPoses.Count -gt 0){Start-AnimatedNap;return}
   if($script:branchRoutine -and $name -notin @('resting','drying','perch-action')){Stop-BranchRoutine}
   if ($script:growingGarden -and $name -notlike 'garden-*') { Stop-GrowingGarden }
-  $script:state = $name
+  $script:birdRuntime.State = $name
   $effects.Visibility='Collapsed'
   if ($name -eq 'sleeping') { Place-SleepingBird }
   switch ($name) {
@@ -105,12 +112,12 @@ function Show-Speech([string]$message) {
   $script:speechUntil=(Get-Date).AddSeconds(4)
 }
 function Feed([string]$food) {
-  if ($script:state -eq 'resting') { return }
+  if ($script:birdRuntime.State -eq 'resting') { return }
   if ($food -eq 'Flies') { Start-FlyFeeding; return }
   $nest.Visibility='Collapsed'
   $script:cursorVisit=$null
   1..3 | ForEach-Object { Drop-Thing $food }
-  $script:hoverUntil=[datetime]::MinValue
+  $script:birdRuntime.HoverUntil=[datetime]::MinValue
   switch ($food) {
     'Flies' { Show-State 'chasing flies' '* *' }
     'Fruit' { Show-State 'happy' '<3' }
@@ -131,27 +138,27 @@ function Drop-Thing([string]$kind) {
   $script:foodItems.Add($actor);Register-DraggableItem $actor $kind
 }
 function Start-Waterfall {
-  if ($script:state -in @('sleeping','nesting','trapped','resting','washing') -or $script:spiderActive) { return }
+  if ($script:birdRuntime.State -in @('sleeping','nesting','trapped','resting','washing') -or $script:spiderActive) { return }
   Begin-Bath
 }
 function Start-Nest {
-  if ($script:state -eq 'resting') { return }
+  if ($script:birdRuntime.State -eq 'resting') { return }
   if ($script:spiderActive -or $web.Visibility -eq 'Visible') { return }
   $script:cursorVisit=$null
   foreach ($actor in $script:playSprites) { $canvas.Children.Remove($actor.Element) }; $script:playSprites.Clear()
   if ($script:gift) { $canvas.Children.Remove($script:gift.Element); $script:gift=$null }
   $nest.Width=$bird.Width*0.95; $nest.Height=$bird.Height*0.65
   Set-Position $nest ([System.Windows.Controls.Canvas]::GetLeft($bird)) ([System.Windows.Controls.Canvas]::GetTop($bird)+$bird.Height*0.5)
-  $nest.Visibility='Visible'; Show-State 'nesting' '<3'; $script:stateUntil=(Get-Date).AddSeconds(5)
+  $nest.Visibility='Visible'; Show-State 'nesting' '<3'; $script:birdRuntime.StateUntil=(Get-Date).AddSeconds(5)
   Add-PetCloud 'Hearts' 5
 }
 function Start-Spider {
-  if ($script:state -in @('resting','washing')) { return }
+  if ($script:birdRuntime.State -in @('resting','washing')) { return }
   if ($script:spiderActive) { return }
   $nest.Visibility='Collapsed'; $speech.Visibility='Collapsed'
   $script:spiderActive = $true; $script:spiderUntil = (Get-Date).AddSeconds(20)
   $script:spiderPhase='pursuit'
-  $script:hoverUntil=[datetime]::MinValue; $script:cursorVisit=$null
+  $script:birdRuntime.HoverUntil=[datetime]::MinValue; $script:cursorVisit=$null
   $spawn=Get-SpiderSpawn
   Set-Position $spider $spawn[0] $spawn[1]
   $spider.Visibility = 'Visible'; Show-State 'scared' '! !'
@@ -160,7 +167,7 @@ function Start-Spider {
 function Save-Bird {
   Reset-Counterattack
   $script:spiderActive = $false; $spider.Visibility = 'Collapsed'; $web.Visibility = 'Collapsed'; Show-State 'relieved' '<3'
-  $script:stateUntil=(Get-Date).AddSeconds(3)
+  $script:birdRuntime.StateUntil=(Get-Date).AddSeconds(3)
 }
 
 Initialize-CompanionInteractions
@@ -210,7 +217,7 @@ foreach ($actionName in @('Give lavender','Butterflies','Falling leaves','Make a
     'Visit cursor' { $p=New-Object OverlayNative+POINT; [OverlayNative]::GetCursorPos([ref]$p) | Out-Null; Start-CursorVisit ($p.X-$left) ($p.Y-$top) }
     'Scare me with a spider' { Start-Spider }
     'Waterfall' { Start-Waterfall }
-    'Take a nap' { if ($script:state -ne 'resting' -and -not $script:spiderActive -and $web.Visibility -ne 'Visible') { Show-State 'sleeping' 'Z'; $script:stateUntil=(Get-Date).AddSeconds(5) } }
+    'Take a nap' { if ($script:birdRuntime.State -ne 'resting' -and -not $script:spiderActive -and $web.Visibility -ne 'Visible') { Show-State 'sleeping' 'Z'; $script:birdRuntime.StateUntil=(Get-Date).AddSeconds(5) } }
     'Bye bye' { $window.Close() }
   } }); $trayMenu.Items.Add($action) | Out-Null
 }
@@ -230,13 +237,13 @@ Set-BirdStyle $script:companionSettings.BirdStyle
 Initialize-WaterfallFish
 Initialize-FlowerBee
 
-$bird.Add_MouseLeftButtonDown({ param($sender,$eventArgs) $script:pressAt=Get-Date; $script:dragOffset=$eventArgs.GetPosition($bird); $script:doubleClick=$eventArgs.ClickCount -eq 2; $bird.CaptureMouse() | Out-Null })
+$bird.Add_MouseLeftButtonDown({ param($sender,$eventArgs) $script:birdRuntime.PressAt=Get-Date; $script:birdRuntime.DragOffset=$eventArgs.GetPosition($bird); $script:doubleClick=$eventArgs.ClickCount -eq 2; $bird.CaptureMouse() | Out-Null })
 $bird.Add_MouseMove({ param($sender,$eventArgs)
-  if ($script:dragging -and $bird.IsMouseCaptured) { $p=$eventArgs.GetPosition($canvas); Set-Position $bird ([Math]::Max(0,[Math]::Min($window.Width-$bird.Width,$p.X-$script:dragOffset.X))) ([Math]::Max(0,[Math]::Min($window.Height-$bird.Height,$p.Y-$script:dragOffset.Y)));if($script:restMode){Place-RestBranch} }
+  if ($script:birdRuntime.Dragging -and $bird.IsMouseCaptured) { $p=$eventArgs.GetPosition($canvas); Set-Position $bird ([Math]::Max(0,[Math]::Min($window.Width-$bird.Width,$p.X-$script:birdRuntime.DragOffset.X))) ([Math]::Max(0,[Math]::Min($window.Height-$bird.Height,$p.Y-$script:birdRuntime.DragOffset.Y)));if($script:restMode){Place-RestBranch} }
 })
 $bird.Add_MouseLeftButtonUp({
-  $wasDragging=$script:dragging; $bird.ReleaseMouseCapture(); $script:dragging=$false
-  if (-not $wasDragging) { Handle-PetClick } else { if($script:restMode){$script:state='resting';Place-RestBranch;Update-RestMenus}elseif ($script:state -eq 'flapping') { Show-State 'idle' '*' }; $script:cursorVisit=$null }
+  $wasDragging=$script:birdRuntime.Dragging; $bird.ReleaseMouseCapture(); $script:birdRuntime.Dragging=$false
+  if (-not $wasDragging) { Handle-PetClick } else { if($script:restMode){$script:birdRuntime.State='resting';Place-RestBranch;Update-RestMenus}elseif ($script:birdRuntime.State -eq 'flapping') { Show-State 'idle' '*' }; $script:cursorVisit=$null }
 })
 $spider.Add_MouseLeftButtonDown({ Save-Bird })
 $web.Add_MouseLeftButtonDown({ Save-Bird })
@@ -255,14 +262,14 @@ $tick.Add_Tick({
   $now = Get-Date
   $elapsed=$script:animationClock.ElapsedMilliseconds
   Update-ItemDragging $elapsed
-  $dt=[Math]::Min(0.05,[Math]::Max(0.001,($elapsed-$script:lastFrameTime)/1000.0)); $script:lastFrameTime=$elapsed
+  $dt=[Math]::Min(0.05,[Math]::Max(0.001,($elapsed-$script:birdRuntime.LastFrameTime)/1000.0)); $script:birdRuntime.LastFrameTime=$elapsed
   $frameIndex = [int][Math]::Floor($elapsed / 15) % 8
   Update-BranchRoutines $elapsed
   Update-BirdPose $frameIndex
-  if (Test-DragReady $bird.IsMouseCaptured $script:dragging ($now-$script:pressAt).TotalSeconds) { Begin-PetDrag }
+  if (Test-DragReady $bird.IsMouseCaptured $script:birdRuntime.Dragging ($now-$script:birdRuntime.PressAt).TotalSeconds) { Begin-PetDrag }
   $spider.Source = $spiderFrames[([int][Math]::Floor($elapsed / 27) % $spiderFrames.Count)]
   if ($now -gt $script:speechUntil) { $speech.Visibility='Collapsed' }
-  if ($now -gt $script:stateUntil -and -not $script:spiderActive) { $web.Visibility='Collapsed'; $nest.Visibility='Collapsed'; Show-State 'idle' '*'; $script:stateUntil=[datetime]::MaxValue }
+  if ($now -gt $script:birdRuntime.StateUntil -and -not $script:spiderActive) { $web.Visibility='Collapsed'; $nest.Visibility='Collapsed'; Show-State 'idle' '*'; $script:birdRuntime.StateUntil=[datetime]::MaxValue }
   foreach ($foodDrop in $script:foodItems) {
     if ($foodDrop.Kind -eq 'Flies' -and $foodDrop.PSObject.Properties['Frames']) { Update-Fly $foodDrop $dt $elapsed $bx $by; continue }
     if(Test-ItemHeld $foodDrop.Element){continue}
@@ -273,19 +280,19 @@ $tick.Add_Tick({
   Update-FlowerBee $dt $elapsed
   Update-WaterfallFish $dt $elapsed
   $menuPaused=Test-MenuPause
-  $locked=$null -ne $script:flowerBee -or $script:state -in @('sleeping','trapped','nesting','washing','resting','drying','perch-action','victorious','drinking','garden-growing','garden-flying','garden-drinking','fish-scared') -or $bird.IsMouseCaptured -or $menuPaused
+  $locked=$null -ne $script:flowerBee -or $script:birdRuntime.State -in @('sleeping','trapped','nesting','washing','resting','drying','perch-action','victorious','drinking','garden-growing','garden-flying','garden-drinking','fish-scared') -or $bird.IsMouseCaptured -or $menuPaused
   Update-WindowAvoidance
   if (-not $menuPaused) { Update-Bath $dt $elapsed }
   Update-BathSplashes $elapsed
   $foodTarget=$script:foodItems | Where-Object {-not (Test-ItemHeld $_.Element)} | Select-Object -First 1
   if ($foodTarget -and -not $script:spiderActive -and -not $locked) {
-    $target=Get-SafeFlightTarget ($foodTarget.X-$bird.Width*.4) ($foodTarget.Y-$bird.Height*.4);$script:targetX=$target[0];$script:targetY=$target[1];$script:hoverUntil=[datetime]::MinValue
+    $target=Get-SafeFlightTarget ($foodTarget.X-$bird.Width*.4) ($foodTarget.Y-$bird.Height*.4);$script:birdRuntime.TargetX=$target[0];$script:birdRuntime.TargetY=$target[1];$script:birdRuntime.HoverUntil=[datetime]::MinValue
     $catchDistance=if ($foodTarget.Kind -eq 'Flies') { 19 } else { 35 }
     $catchReady=$foodTarget.Kind -ne 'Flies' -or $elapsed -ge $foodTarget.CatchAfter
-    if ([Math]::Abs($bx-$script:targetX) -lt $catchDistance -and [Math]::Abs($by-$script:targetY) -lt $catchDistance -and $foodTarget.Y -ge 0 -and $catchReady) {
-      $canvas.Children.Remove($foodTarget.Element); $script:foodItems.Remove($foodTarget) | Out-Null; $script:eatenCount++
+    if ([Math]::Abs($bx-$script:birdRuntime.TargetX) -lt $catchDistance -and [Math]::Abs($by-$script:birdRuntime.TargetY) -lt $catchDistance -and $foodTarget.Y -ge 0 -and $catchReady) {
+      $canvas.Children.Remove($foodTarget.Element); $script:foodItems.Remove($foodTarget) | Out-Null; $script:birdRuntime.EatenCount++
       Add-PetCloud 'Hearts' 2
-      if ($script:foodItems.Count -eq 0) { if ($foodTarget.Kind -eq 'Berries') { Show-State 'calm' '~' } else { Show-State 'happy' '<3' }; $script:stateUntil=$now.AddSeconds(3) }
+      if ($script:foodItems.Count -eq 0) { if ($foodTarget.Kind -eq 'Berries') { Show-State 'calm' '~' } else { Show-State 'happy' '<3' }; $script:birdRuntime.StateUntil=$now.AddSeconds(3) }
     }
   }
   Set-Position $effects ($bx + 90) ($by + 5 - 8 * [Math]::Abs([Math]::Sin($now.Ticks / 1800000.0)))
@@ -293,34 +300,34 @@ $tick.Add_Tick({
   Update-CompanionInteractions $dt $elapsed $bx $by
   if (-not $locked -and -not $script:spiderActive -and $script:foodItems.Count -eq 0) {
     if ($script:gift) {
-      $nectarTarget=Get-NectarTarget; $script:targetX=$nectarTarget[0]; $script:targetY=$nectarTarget[1]; $script:hoverUntil=[datetime]::MinValue
-      if ([Math]::Abs($bx-$script:targetX) -lt 25 -and [Math]::Abs($by-$script:targetY) -lt 25) { Begin-NectarVisit; $locked=$true }
+      $nectarTarget=Get-NectarTarget; $script:birdRuntime.TargetX=$nectarTarget[0]; $script:birdRuntime.TargetY=$nectarTarget[1]; $script:birdRuntime.HoverUntil=[datetime]::MinValue
+      if ([Math]::Abs($bx-$script:birdRuntime.TargetX) -lt 25 -and [Math]::Abs($by-$script:birdRuntime.TargetY) -lt 25) { Begin-NectarVisit; $locked=$true }
     } elseif ($script:playSprites.Count -gt 0) {
       $playTarget=$script:playSprites | Where-Object {-not (Test-ItemHeld $_.Element)} | Select-Object -First 1
       if($playTarget){
-        $target=Get-SafeFlightTarget ($playTarget.X-$bird.Width*.35) ($playTarget.Y-$bird.Height*.35);$script:targetX=$target[0];$script:targetY=$target[1];$script:hoverUntil=[datetime]::MinValue
-        if ([Math]::Abs($bx-$script:targetX) -lt 20 -and [Math]::Abs($by-$script:targetY) -lt 20) { $canvas.Children.Remove($playTarget.Element); $script:playSprites.Remove($playTarget) | Out-Null; Add-PetCloud 'Hearts' 2 }
+        $target=Get-SafeFlightTarget ($playTarget.X-$bird.Width*.35) ($playTarget.Y-$bird.Height*.35);$script:birdRuntime.TargetX=$target[0];$script:birdRuntime.TargetY=$target[1];$script:birdRuntime.HoverUntil=[datetime]::MinValue
+        if ([Math]::Abs($bx-$script:birdRuntime.TargetX) -lt 20 -and [Math]::Abs($by-$script:birdRuntime.TargetY) -lt 20) { $canvas.Children.Remove($playTarget.Element); $script:playSprites.Remove($playTarget) | Out-Null; Add-PetCloud 'Hearts' 2 }
       }
     } elseif ($script:cursorVisit) {
       $visit=$script:cursorVisit
-      $script:targetX=[Math]::Max(0,[Math]::Min($window.Width-$bird.Width,$cursor.X-$left-$bird.Width/2))
-      $script:targetY=[Math]::Max(0,[Math]::Min($window.Height-$bird.Height,$cursor.Y-$top-$bird.Height/2))
-      $safe=Get-SafeFlightTarget $script:targetX $script:targetY; $script:targetX=$safe[0]; $script:targetY=$safe[1]
-      if ([Math]::Abs($bx-$script:targetX) -lt 14 -and [Math]::Abs($by-$script:targetY) -lt 14) { $script:cursorVisit=$null; $script:targetX=$script:random.Next(20,[Math]::Max(21,[int]($window.Width-$bird.Width))); $script:targetY=$script:random.Next(30,[Math]::Max(31,[int]($window.Height-$bird.Height))); $script:nextCursorVisit=$now.AddSeconds(20) }
-      $script:hoverUntil=[datetime]::MinValue
+      $script:birdRuntime.TargetX=[Math]::Max(0,[Math]::Min($window.Width-$bird.Width,$cursor.X-$left-$bird.Width/2))
+      $script:birdRuntime.TargetY=[Math]::Max(0,[Math]::Min($window.Height-$bird.Height,$cursor.Y-$top-$bird.Height/2))
+      $safe=Get-SafeFlightTarget $script:birdRuntime.TargetX $script:birdRuntime.TargetY; $script:birdRuntime.TargetX=$safe[0]; $script:birdRuntime.TargetY=$safe[1]
+      if ([Math]::Abs($bx-$script:birdRuntime.TargetX) -lt 14 -and [Math]::Abs($by-$script:birdRuntime.TargetY) -lt 14) { $script:cursorVisit=$null; $script:birdRuntime.TargetX=$script:random.Next(20,[Math]::Max(21,[int]($window.Width-$bird.Width))); $script:birdRuntime.TargetY=$script:random.Next(30,[Math]::Max(31,[int]($window.Height-$bird.Height))); $script:nextCursorVisit=$now.AddSeconds(20) }
+      $script:birdRuntime.HoverUntil=[datetime]::MinValue
     }
   }
   Update-CounterEffects $elapsed
   if ($script:spiderActive -and -not $locked) {
-    if ($script:spiderPhase -eq 'counter') { $script:targetX=[System.Windows.Controls.Canvas]::GetLeft($spider); $script:targetY=[System.Windows.Controls.Canvas]::GetTop($spider); $script:hoverUntil=[datetime]::MinValue } else { Update-SpiderEscape }
+    if ($script:spiderPhase -eq 'counter') { $script:birdRuntime.TargetX=[System.Windows.Controls.Canvas]::GetLeft($spider); $script:birdRuntime.TargetY=[System.Windows.Controls.Canvas]::GetTop($spider); $script:birdRuntime.HoverUntil=[datetime]::MinValue } else { Update-SpiderEscape }
   }
-  if (-not $locked -and ($script:spiderActive -or $now -gt $script:hoverUntil)) {
-    $dxFly = $script:targetX - $bx; $dyFly = $script:targetY - $by; $flyDistance = [Math]::Sqrt($dxFly*$dxFly + $dyFly*$dyFly)
+  if (-not $locked -and ($script:spiderActive -or $now -gt $script:birdRuntime.HoverUntil)) {
+    $dxFly = $script:birdRuntime.TargetX - $bx; $dyFly = $script:birdRuntime.TargetY - $by; $flyDistance = [Math]::Sqrt($dxFly*$dxFly + $dyFly*$dyFly)
     if ($flyDistance -lt 12 -and -not $script:spiderActive -and -not $script:cursorVisit -and -not $script:gift -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0) {
-      $script:hoverUntil = $now.AddMilliseconds(700 + $script:random.Next(1800))
+      $script:birdRuntime.HoverUntil = $now.AddMilliseconds(700 + $script:random.Next(1800))
       Choose-RoamTarget
     } else {
-      Move-BirdToward $script:targetX $script:targetY $dt
+      Move-BirdToward $script:birdRuntime.TargetX $script:birdRuntime.TargetY $dt
     }
   }
   if ($script:spiderActive -and $script:spiderPhase -eq 'pursuit' -and -not $menuPaused) {
@@ -328,7 +335,7 @@ $tick.Add_Tick({
     $dx = $bx - $sx; $dy = $by - $sy; $distance = [Math]::Max(1, [Math]::Sqrt($dx*$dx + $dy*$dy))
     Set-Position $spider ($sx + $dx/$distance*360*$dt) ($sy + $dy/$distance*360*$dt)
     if ($distance -lt 60) { $spider.Visibility = 'Collapsed'; $script:spiderActive = $false; Set-Position $web ($bx - 5) ($by - 5); $web.Visibility = 'Visible'; Show-State 'trapped' '[web]'
-      $script:stateUntil=$now.AddSeconds(10) }
+      $script:birdRuntime.StateUntil=$now.AddSeconds(10) }
     elseif ($now -gt $script:spiderUntil) { Save-Bird }
   }
   elseif ($script:spiderActive -and $script:spiderPhase -eq 'counter' -and -not $menuPaused) { Update-CounterChase $dt $elapsed }
@@ -349,7 +356,12 @@ $tick.Add_Tick({
   }
 })
 
-$window.Add_Loaded({ $tick.Start()
+$window.Add_Loaded({
+  if ($InteractionTest) {
+    try { Test-BirdRuntimeState; Test-BirdBehaviorPolicy }
+    catch { [Console]::Error.WriteLine($_.ToString()+"`n"+$_.ScriptStackTrace); [Environment]::Exit(2) }
+  }
+  $tick.Start()
   if ($SmokeTest) {
     Feed 'Fruit'
     if ($script:foodItems.Count -ne 3) { throw 'Food selection did not create exactly three objects.' }
@@ -364,10 +376,10 @@ $window.Add_Loaded({ $tick.Start()
       $script:dragPreflightTimer=[Windows.Threading.DispatcherTimer]::new();$script:dragPreflightTimer.Interval=[timespan]::FromMilliseconds(1200)
       $script:dragPreflightTimer.Add_Tick({param($sender,$eventArgs)$sender.Stop();Test-ItemDragging;Start-ItemDragLiveTest});$script:dragPreflightTimer.Start();return
     }
-    if ($InteractionTest) { Test-BirdBehaviorPolicy; Start-InteractionTest; return }
+    if ($InteractionTest) { Start-InteractionTest; return }
     $script:smokeTimer = [System.Windows.Threading.DispatcherTimer]::new(); $script:smokeTimer.Interval = [TimeSpan]::FromSeconds(8)
     $script:smokeTimer.Add_Tick({ param($sender,$eventArgs) $sender.Stop()
-      if ($script:eatenCount -ne 3 -or $script:foodItems.Count -ne 0) { throw 'Bird failed to collect three food items.' }
+      if ($script:birdRuntime.EatenCount -ne 3 -or $script:foodItems.Count -ne 0) { throw 'Bird failed to collect three food items.' }
       if (-not $script:tray.Visible -or $trayFood.DropDownItems.Count -ne 3) { throw 'Tray food menu is unavailable.' }
       Start-Nest; if ($nest.Visibility -ne 'Visible') { throw 'Nest did not appear.' }
       Show-State 'sleeping' 'Z'; $bird.Source=$script:sleepSprite

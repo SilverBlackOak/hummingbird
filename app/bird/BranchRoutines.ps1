@@ -116,8 +116,8 @@ function Start-BranchRoutine([string]$kind,[string]$mode='awake') {
   Stop-BranchRoutine
   $script:restMode=$mode -eq 'rest'
   $script:branchRoutine=[pscustomobject]@{Kind=$kind;Mode=$mode;Born=$script:animationClock.ElapsedMilliseconds;Waking=$false;ResumeRest=$false;Location='branch';Pending=$null;GroomAfter=$false;Duration=$(if($kind -eq 'dry'){5000}elseif($kind -eq 'sleep'){15000}elseif($kind -eq 'neutral'){2000}else{8500})}
-  $script:state=if($mode -eq 'rest'){'resting'}elseif($mode -eq 'nap'){'sleeping'}elseif($kind -eq 'dry'){'drying'}else{'perch-action'}
-  $script:stateUntil=[datetime]::MaxValue; $script:cursorVisit=$null; $bird.Opacity=1
+  $script:birdRuntime.State=if($mode -eq 'rest'){'resting'}elseif($mode -eq 'nap'){'sleeping'}elseif($kind -eq 'dry'){'drying'}else{'perch-action'}
+  $script:birdRuntime.StateUntil=[datetime]::MaxValue; $script:cursorVisit=$null; $bird.Opacity=1
   $script:branchLastTick=$script:animationClock.ElapsedMilliseconds
   Place-RestBranch; $nest.Visibility='Collapsed'
 }
@@ -162,11 +162,11 @@ function Get-BranchRoutinePose([long]$elapsed=$script:animationClock.ElapsedMill
 function Update-BranchRoutines([long]$elapsed) {
   $routine=$script:branchRoutine
   if($routine){
-    if($script:state -notin @('resting','sleeping','drying','perch-action')){Stop-BranchRoutine;return}
-    if((Test-MenuPause) -or $bird.IsMouseCaptured -or $script:dragging){$routine.Born+=[Math]::Max(0,$elapsed-$script:branchLastTick);$script:branchLastTick=$elapsed;Place-RestBranch;if($routine.Location -eq 'nest'){$script:branch.Visibility='Collapsed';Place-SleepingBird};return}
+    if($script:birdRuntime.State -notin @('resting','sleeping','drying','perch-action')){Stop-BranchRoutine;return}
+    if((Test-MenuPause) -or $bird.IsMouseCaptured -or $script:birdRuntime.Dragging){$routine.Born+=[Math]::Max(0,$elapsed-$script:branchLastTick);$script:branchLastTick=$elapsed;Place-RestBranch;if($routine.Location -eq 'nest'){$script:branch.Visibility='Collapsed';Place-SleepingBird};return}
     # Nap callers may request a five/15-second sleep. Grooming must not consume that sleep interval.
-    if($routine.Mode -eq 'nap' -and $routine.Pending -eq 'sleep' -and $script:stateUntil -ne [datetime]::MaxValue){$routine.Pending='sleep:'+([Math]::Max(1000,($script:stateUntil-(Get-Date)).TotalMilliseconds));$script:stateUntil=[datetime]::MaxValue}
-    if($routine.Mode -eq 'nap' -and $routine.Kind -eq 'sleep' -and (Get-Date) -gt $script:stateUntil){$routine.Waking=$true;$routine.Born=$elapsed;$script:stateUntil=[datetime]::MaxValue}
+    if($routine.Mode -eq 'nap' -and $routine.Pending -eq 'sleep' -and $script:birdRuntime.StateUntil -ne [datetime]::MaxValue){$routine.Pending='sleep:'+([Math]::Max(1000,($script:birdRuntime.StateUntil-(Get-Date)).TotalMilliseconds));$script:birdRuntime.StateUntil=[datetime]::MaxValue}
+    if($routine.Mode -eq 'nap' -and $routine.Kind -eq 'sleep' -and (Get-Date) -gt $script:birdRuntime.StateUntil){$routine.Waking=$true;$routine.Born=$elapsed;$script:birdRuntime.StateUntil=[datetime]::MaxValue}
     $script:branchLastTick=$elapsed
     if($routine.Kind -eq 'dry'){Update-DryingDrops ($elapsed-$routine.Born)}
     if($routine.Waking -and $elapsed-$routine.Born -ge 960){
@@ -191,7 +191,7 @@ function Update-BranchRoutines([long]$elapsed) {
     }
     return
   }
-  if(-not $SmokeTest -and (Get-Date) -ge $script:nextQuietRoutine -and $script:state -eq 'idle' -and -not $script:spiderActive -and -not $script:gift -and -not $script:bath -and -not $script:cursorVisit -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0 -and -not $bird.IsMouseCaptured -and -not (Test-MenuPause)){
+  if(-not $SmokeTest -and (Get-Date) -ge $script:nextQuietRoutine -and $script:birdRuntime.State -eq 'idle' -and -not $script:spiderActive -and -not $script:gift -and -not $script:bath -and -not $script:cursorVisit -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0 -and -not $bird.IsMouseCaptured -and -not (Test-MenuPause)){
     Start-BranchRoutine $(if($script:random.Next(2)){'sunbathe'}else{'preen'})
   }
 }
@@ -252,34 +252,34 @@ function Test-BranchRoutines {
     Assert-Refinement ($first -ne $second -and $second.PixelWidth -eq 256) "Animated $kind pose failed."
   }
   Start-BranchRoutine 'sleep' 'rest';Wake-Pet
-  Assert-Refinement ($script:branchRoutine.Waking -and $script:state -eq 'resting') 'Reverse wake did not start.'
+  Assert-Refinement ($script:branchRoutine.Waking -and $script:birdRuntime.State -eq 'resting') 'Reverse wake did not start.'
   Update-BranchRoutines ($script:branchRoutine.Born+960)
-  Assert-Refinement ($script:state -eq 'idle' -and -not $script:branchRoutine) 'Reverse wake did not finish.'
+  Assert-Refinement ($script:birdRuntime.State -eq 'idle' -and -not $script:branchRoutine) 'Reverse wake did not finish.'
   Start-BranchRoutine 'sleep' 'rest';Update-BranchRoutines ($script:branchRoutine.Born+15000)
   Assert-Refinement ($script:branchRoutine.Waking -and $script:branchRoutine.ResumeRest) 'Rest sleep skipped its reverse transition.'
   Update-BranchRoutines ($script:branchRoutine.Born+960)
-  Assert-Refinement ($script:state -eq 'resting' -and -not $script:branchRoutine.Waking) 'Rest cycle was interrupted by natural waking.'
+  Assert-Refinement ($script:birdRuntime.State -eq 'resting' -and -not $script:branchRoutine.Waking) 'Rest cycle was interrupted by natural waking.'
   Start-BranchRoutine 'dry';$born=$script:branchRoutine.Born;Update-BranchRoutines ($born+4999)
-  Assert-Refinement ($script:state -eq 'drying') 'Drying stopped before five seconds.'
+  Assert-Refinement ($script:birdRuntime.State -eq 'drying') 'Drying stopped before five seconds.'
   Update-DryingDrops 1500
   Assert-Refinement ($script:dryDrops.Visibility -eq 'Visible' -and $script:dryDrops.Children.Count -eq 24) 'Shake droplets are missing.'
   Update-BranchRoutines ($born+5000)
-  Assert-Refinement ($script:state -eq 'idle') 'Drying did not finish at five seconds.'
+  Assert-Refinement ($script:birdRuntime.State -eq 'idle') 'Drying did not finish at five seconds.'
   foreach($kind in @('preen','sunbathe')){
     Start-BranchRoutine $kind 'rest';$first=Get-BranchRoutinePose;$branchX=[Windows.Controls.Canvas]::GetLeft($script:branch);$branchY=[Windows.Controls.Canvas]::GetTop($script:branch)
     Assert-Refinement ((Get-BranchRoutinePose ($script:branchRoutine.Born+1999)) -eq $first) 'Neutral perch did not last two seconds.'
     $script:branchRoutine.Born-=2900;Update-BirdPose 0
     Assert-Refinement ([Windows.Controls.Canvas]::GetLeft($script:branch) -eq $branchX -and [Windows.Controls.Canvas]::GetTop($script:branch) -eq $branchY) 'Animated branch moved.'
   }
-  Begin-PetDrag;Assert-Refinement ($script:restMode -and $script:state -eq 'resting' -and $script:branch.Visibility -eq 'Visible') 'Dragging woke Rest.'
+  Begin-PetDrag;Assert-Refinement ($script:restMode -and $script:birdRuntime.State -eq 'resting' -and $script:branch.Visibility -eq 'Visible') 'Dragging woke Rest.'
   $release=[Windows.Input.MouseButtonEventArgs]::new([Windows.Input.Mouse]::PrimaryDevice,0,[Windows.Input.MouseButton]::Left);$release.RoutedEvent=[Windows.UIElement]::MouseLeftButtonUpEvent;$bird.RaiseEvent($release);Update-RestMenus
-  Assert-Refinement ($script:restMode -and $script:state -eq 'resting' -and -not $script:dragging) 'Releasing a Rest drag woke the bird.'
+  Assert-Refinement ($script:restMode -and $script:birdRuntime.State -eq 'resting' -and -not $script:birdRuntime.Dragging) 'Releasing a Rest drag woke the bird.'
   Assert-Refinement ($script:wakeItem.Visibility -eq 'Visible') 'Rest drag removed Wake up.'
   Wake-Pet
   foreach($location in @('branch','nest')){
     Start-AnimatedNap $location;$first=Get-BranchRoutinePose;$script:branchRoutine.Born-=900;$second=Get-BranchRoutinePose
-    Assert-Refinement ($first -ne $second -and $script:state -eq 'sleeping' -and $script:branchRoutine.Location -eq $location) 'Nap animation or location failed.'
-    Stop-BranchRoutine;$nest.Visibility='Collapsed';$script:state='idle'
+    Assert-Refinement ($first -ne $second -and $script:birdRuntime.State -eq 'sleeping' -and $script:branchRoutine.Location -eq $location) 'Nap animation or location failed.'
+    Stop-BranchRoutine;$nest.Visibility='Collapsed';$script:birdRuntime.State='idle'
   }
   $script:nectarBorn=$script:animationClock.ElapsedMilliseconds
   Assert-Refinement ((Get-NectarFlappingPose 0) -ne (Get-NectarFlappingPose 4)) 'Nectar wings are frozen.'

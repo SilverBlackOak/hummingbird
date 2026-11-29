@@ -122,7 +122,7 @@ function Reset-ItemDragTestScene {
   if($script:gift){$canvas.Children.Remove($script:gift.Element);$script:gift=$null}
   $script:bath=$null;$waterfall.Visibility='Collapsed';$script:bathActor.Visibility='Collapsed';$bird.Opacity=1
   $script:branchRoutine=$null;$script:restMode=$false;$script:branch.Visibility='Collapsed';$nest.Visibility='Collapsed'
-  $script:state='idle';$script:stateUntil=[datetime]::MaxValue;$script:menuPauseUntil=[datetime]::MinValue;$menu.IsOpen=$false
+  $script:birdRuntime.State='idle';$script:birdRuntime.StateUntil=[datetime]::MaxValue;$script:menuPauseUntil=[datetime]::MinValue;$menu.IsOpen=$false
 }
 function New-ItemDragTestActor([string]$kind){
   Reset-ItemDragTestScene

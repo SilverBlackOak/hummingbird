@@ -41,7 +41,7 @@ function Stop-GrowingGarden {
 }
 
 function Start-GrowingGarden {
-  if($script:state -eq 'resting'){return}
+  if($script:birdRuntime.State -eq 'resting'){return}
   Stop-GrowingGarden; Save-Bird
   $script:bath=$null; $bird.Opacity=1
   $waterfall.Visibility='Collapsed'; $script:bathActor.Visibility='Collapsed'
@@ -57,12 +57,12 @@ function Start-GrowingGarden {
   $element=New-PetImage $script:growthFrames[0] $size $size
   $canvas.Children.Add($element) | Out-Null; Set-Position $element $x $y
   $script:growingGarden=[pscustomobject]@{Element=$element;X=$x;Y=$y;Size=$size;Born=$script:animationClock.ElapsedMilliseconds;Stage='growing';Index=0;VisitBorn=0L;Completed=0;History=[Collections.Generic.List[long]]::new();Right=$rightCorner;BeeChecked=$false}
-  Show-State 'garden-growing' ''; $script:stateUntil=[datetime]::MaxValue
+  Show-State 'garden-growing' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue
 }
 
 function Update-GrowingGarden([double]$dt,[long]$elapsed) {
   $garden=$script:growingGarden; if(-not $garden -or (Test-MenuPause) -or $bird.IsMouseCaptured){return}
-  if($script:state -notlike 'garden-*'){Stop-GrowingGarden;return}
+  if($script:birdRuntime.State -notlike 'garden-*'){Stop-GrowingGarden;return}
   $age=$elapsed-$garden.Born
   $garden.Element.Source=$script:growthFrames[[Math]::Min(11,[int][Math]::Floor($age/400))]
   if($garden.Stage -eq 'done'){
@@ -82,7 +82,7 @@ function Update-GrowingGarden([double]$dt,[long]$elapsed) {
     $garden.History.Add($elapsed-$garden.VisitBorn); $garden.Completed++; $garden.Index++
     if($garden.Index -eq 3){
       $garden.Stage='done'; $garden.VisitBorn=$elapsed; Add-PetCloud 'Hearts'; Show-State 'garden-finished' ''
-      $script:stateUntil=[datetime]::MaxValue; $script:hoverUntil=[datetime]::MinValue; Choose-RoamTarget
+      $script:birdRuntime.StateUntil=[datetime]::MaxValue; $script:birdRuntime.HoverUntil=[datetime]::MinValue; Choose-RoamTarget
       return
     }
     $garden.Stage='flying'; Show-State 'garden-flying' ''

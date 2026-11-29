@@ -42,8 +42,8 @@ function Get-RedBirdFrame($source) {
 
 function Start-Counterattack {
   if (-not $script:spiderActive -or $script:spiderPhase -ne 'pursuit') { return }
-  $script:spiderPhase='counter'; $script:state='counterattack'; $script:stateUntil=[datetime]::MaxValue
-  $script:spiderUntil=(Get-Date).AddSeconds(20); $script:cursorVisit=$null; $script:hoverUntil=[datetime]::MinValue
+  $script:spiderPhase='counter'; $script:birdRuntime.State='counterattack'; $script:birdRuntime.StateUntil=[datetime]::MaxValue
+  $script:spiderUntil=(Get-Date).AddSeconds(20); $script:cursorVisit=$null; $script:birdRuntime.HoverUntil=[datetime]::MinValue
   foreach($cloud in $script:clouds) { $canvas.Children.Remove($cloud.Element) }; $script:clouds.Clear()
   Update-BirdPose 0; Update-CounterEffects $script:animationClock.ElapsedMilliseconds
 }
@@ -97,7 +97,7 @@ function Update-CounterChase([double]$dt,[double]$elapsed) {
 }
 
 function Cover-SpiderInFeathers([double]$elapsed) {
-  $script:spiderPhase='feathered'; $script:state='victorious'; $script:featherBorn=$elapsed
+  $script:spiderPhase='feathered'; $script:birdRuntime.State='victorious'; $script:featherBorn=$elapsed
   $script:featherCover.Children.Clear(); $script:featherCover.Visibility='Visible'; $script:featherCover.Opacity=1
   Set-Position $script:featherCover ([System.Windows.Controls.Canvas]::GetLeft($spider)) ([System.Windows.Controls.Canvas]::GetTop($spider))
   for($i=0;$i -lt 16;$i++) {

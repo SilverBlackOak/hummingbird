@@ -87,12 +87,12 @@ function Start-FishEscape {
   $script:fishEscape=[pscustomobject]@{Born=$script:animationClock.ElapsedMilliseconds;X=$target[0];Y=$target[1]}
   $script:bath=$null; Clear-WaterfallFish; $waterfall.Visibility='Collapsed'; $script:bathActor.Visibility='Collapsed'; $script:splashLayer.Visibility='Collapsed'
   $bird.Opacity=1; $script:cursorVisit=$null
-  Show-State 'fish-scared' ''; $script:stateUntil=[datetime]::MaxValue; $script:hoverUntil=[datetime]::MinValue
+  Show-State 'fish-scared' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue; $script:birdRuntime.HoverUntil=[datetime]::MinValue
 }
 
 function Update-WaterfallFish([double]$dt,[long]$elapsed) {
   if($script:fishEscape){
-    if($script:state -ne 'fish-scared'){$script:fishEscape=$null;$bird.Opacity=1;return}
+    if($script:birdRuntime.State -ne 'fish-scared'){$script:fishEscape=$null;$bird.Opacity=1;return}
     if(Test-MenuPause){return}
     $escape=$script:fishEscape; $age=$elapsed-$escape.Born
     $bird.Opacity=.35+.65*[Math]::Abs([Math]::Cos($age*[Math]::PI/500))
@@ -101,7 +101,7 @@ function Update-WaterfallFish([double]$dt,[long]$elapsed) {
     return
   }
   $bath=$script:bath
-  if(-not $bath -or $script:state -ne 'washing'){Clear-WaterfallFish;return}
+  if(-not $bath -or $script:birdRuntime.State -ne 'washing'){Clear-WaterfallFish;return}
   Update-BathDrips $elapsed
   if(Test-MenuPause){return}
   if($bath.Stage -eq 'splash' -and $bath.FishSpawned -lt $bath.FishLimit -and $elapsed-$bath.Born -ge $bath.FishTimes[$bath.FishSpawned]){Start-WaterfallFishJump $elapsed | Out-Null}
@@ -118,7 +118,7 @@ function Update-WaterfallFish([double]$dt,[long]$elapsed) {
 }
 
 function Test-WaterfallFish {
-  $script:state='idle'; Begin-Bath
+  $script:birdRuntime.State='idle'; Begin-Bath
   Assert-Refinement ([Math]::Abs($waterfall.Width-$bird.Width*.95*.7) -lt .01 -and $script:waterFrames.Count -eq 8) 'Waterfall width or animation failed.'
   foreach($side in @(-1,1)){
     $script:bath.Mirror=$side; $script:bath.Stage='splash'; $script:bath.FishLimit=2; $script:bath.FishSpawned=0
@@ -147,11 +147,11 @@ function Test-WaterfallFish {
   $fish.Y+=$by+$bird.Height*.52-$fish.Size*.5-$jump[1]
   $script:bath.ScareAllowed=$false
   Update-WaterfallFish .015 $elapsed
-  Assert-Refinement ($script:state -eq 'washing') 'Ineligible fish scared the bird.'
+  Assert-Refinement ($script:birdRuntime.State -eq 'washing') 'Ineligible fish scared the bird.'
   Assert-Refinement (@(0..99 | Where-Object {Test-FishScareRoll $_}).Count -eq 30) 'Scare probability is not thirty percent.'
   $script:bath.ScareAllowed=$true
   Update-WaterfallFish .015 $elapsed
-  Assert-Refinement ($script:state -eq 'fish-scared' -and -not $script:bath -and $waterfall.Visibility -eq 'Collapsed' -and $script:bathActor.Visibility -eq 'Collapsed') 'Fish escape cleanup failed.'
+  Assert-Refinement ($script:birdRuntime.State -eq 'fish-scared' -and -not $script:bath -and $waterfall.Visibility -eq 'Collapsed' -and $script:bathActor.Visibility -eq 'Collapsed') 'Fish escape cleanup failed.'
   Assert-Refinement ($script:bathDrips.Visibility -eq 'Collapsed' -and $script:waterPool.Visibility -eq 'Collapsed') 'Water drips leaked after the waterfall disappeared.'
   Update-WaterfallFish .015 ($script:fishEscape.Born+250)
   Assert-Refinement ($bird.Opacity -lt .5) 'Scared bird does not flash.'

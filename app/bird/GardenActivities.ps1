@@ -53,7 +53,7 @@ function Initialize-GardenActivities {
 function Give-Lavender { Give-Flower 'Lavender' }
 
 function Give-Flower([string]$name) {
-  if ($script:state -eq 'resting') { return }
+  if ($script:birdRuntime.State -eq 'resting') { return }
   if (-not $script:flowerChoices.ContainsKey($name)) { throw 'Choose a flower from the menu.' }
   Stop-FlowerBee
   if ($script:gift) { $canvas.Children.Remove($script:gift.Element) }
@@ -68,9 +68,9 @@ function Give-Flower([string]$name) {
   $element=New-PetImage $frames[0] $width $height
   $script:gift=[pscustomobject]@{ Element=$element; X=$flowerPoint[0]; Y=$flowerPoint[1]; Frames=$frames; FlowerName=$name }
   $canvas.Children.Add($element) | Out-Null; Set-Position $element $script:gift.X $script:gift.Y
-  if (-not $script:spiderActive -and $web.Visibility -ne 'Visible') { $nest.Visibility='Collapsed'; Show-State 'gift' ''; $script:stateUntil=[datetime]::MaxValue }
-  $script:hoverUntil=[datetime]::MinValue
-  if($script:state -eq 'gift'){Start-FlowerBee 'gift' | Out-Null}
+  if (-not $script:spiderActive -and $web.Visibility -ne 'Visible') { $nest.Visibility='Collapsed'; Show-State 'gift' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue }
+  $script:birdRuntime.HoverUntil=[datetime]::MinValue
+  if($script:birdRuntime.State -eq 'gift'){Start-FlowerBee 'gift' | Out-Null}
 }
 
 function New-EdgeFlight([double]$size,[int]$edge=-1) {
@@ -92,7 +92,7 @@ function Start-FlyFeeding {
     $actor=[pscustomobject]@{ Kind='Flies'; Element=$image; X=$spawn.X; Y=$spawn.Y; Landing=0; Frames=$frames; Born=$elapsed; VX=$spawn.VX; VY=$spawn.VY; Bounds=$spawn.Bounds; Edge=$spawn.Edge; CatchAfter=$elapsed+1800; Escapes=0; LastEscape=$elapsed-1000; Design=$i%3 }
     $script:foodItems.Add($actor);Register-DraggableItem $actor 'Flies'
   }
-  $nest.Visibility='Collapsed'; $script:cursorVisit=$null; Show-State 'chasing flies' ''; $script:hoverUntil=[datetime]::MinValue
+  $nest.Visibility='Collapsed'; $script:cursorVisit=$null; Show-State 'chasing flies' ''; $script:birdRuntime.HoverUntil=[datetime]::MinValue
 }
 
 function Update-Fly($fly,[double]$dt,[double]$elapsed,[double]$bx,[double]$by) {
@@ -178,7 +178,7 @@ function Test-GardenActivities {
   Update-Butterfly $butterfly .01 $butterfly.Born
   Assert-Refinement ([Math]::Abs($butterfly.Element.RenderTransform.Angle-270) -lt .01) 'Butterfly head does not follow its heading.'
   foreach ($actor in $script:playSprites) { $canvas.Children.Remove($actor.Element) }; $script:playSprites.Clear()
-  Show-State 'happy' ''; $script:stateUntil=(Get-Date).AddSeconds(3)
+  Show-State 'happy' ''; $script:birdRuntime.StateUntil=(Get-Date).AddSeconds(3)
   Save-GardenPreview
   [Console]::WriteLine('PASS: enlarged themed text, four animated flower choices, six animated flies, four inward entrances, fly evasion and head-first butterfly rotation.')
 }
@@ -204,7 +204,7 @@ function Update-SpiderEscape {
     $score=$gain*100+$far*.02
     if ($score -gt $bestScore) { $bestScore=$score; $best=$target }
   }
-  $script:targetX=$best[0]; $script:targetY=$best[1]; $script:hoverUntil=[datetime]::MinValue
+  $script:birdRuntime.TargetX=$best[0]; $script:birdRuntime.TargetY=$best[1]; $script:birdRuntime.HoverUntil=[datetime]::MinValue
 }
 
 function Test-SpiderEscape {
@@ -218,20 +218,20 @@ function Test-SpiderEscape {
     foreach ($side in @(-1,1)) {
       Set-Position $spider ($cx+$side*220) $cy
       $script:spiderActive=$true; $script:nextEscapeTarget=[datetime]::MinValue; Update-SpiderEscape
-      Assert-Refinement (($script:targetX-$cx)*$side -lt 0) 'Escape target points toward the spider.'
-      Assert-Refinement (Test-ScreenCoverage $script:targetX $script:targetY $bird.Width $bird.Height) 'Escape target leaves the screen.'
-      $oldX=[System.Windows.Controls.Canvas]::GetLeft($bird); Move-BirdToward $script:targetX $script:targetY .03
+      Assert-Refinement (($script:birdRuntime.TargetX-$cx)*$side -lt 0) 'Escape target points toward the spider.'
+      Assert-Refinement (Test-ScreenCoverage $script:birdRuntime.TargetX $script:birdRuntime.TargetY $bird.Width $bird.Height) 'Escape target leaves the screen.'
+      $oldX=[System.Windows.Controls.Canvas]::GetLeft($bird); Move-BirdToward $script:birdRuntime.TargetX $script:birdRuntime.TargetY .03
       Assert-Refinement (([System.Windows.Controls.Canvas]::GetLeft($bird)-$oldX)*$side -lt 0) 'Bird did not fly away.'
       Set-Position $bird $cx $cy
     }
     Set-Position $bird ($b.Left-$left) $cy; Set-Position $spider ($b.Left-$left+180) $cy
     $script:nextEscapeTarget=[datetime]::MinValue; Update-SpiderEscape
-    Assert-Refinement (Test-ScreenCoverage $script:targetX $script:targetY $bird.Width $bird.Height) 'Edge escape leaves the screen.'
+    Assert-Refinement (Test-ScreenCoverage $script:birdRuntime.TargetX $script:birdRuntime.TargetY $bird.Width $bird.Height) 'Edge escape leaves the screen.'
     $script:companionSettings.FlightMode='Not-disturb'; $script:activeRect=[System.Windows.Rect]::new(0,0,$window.Width,$window.Height)
     $edge=Get-SafeFlightTarget 0 $cy; Set-Position $bird $edge[0] $edge[1]
     Set-Position $spider ($edge[0]+180) $edge[1]
     $script:nextEscapeTarget=[datetime]::MinValue; Update-SpiderEscape
-    Move-BirdToward $script:targetX $script:targetY .03
+    Move-BirdToward $script:birdRuntime.TargetX $script:birdRuntime.TargetY .03
     Assert-Refinement ([Math]::Abs([System.Windows.Controls.Canvas]::GetLeft($bird)-$edge[0])+[Math]::Abs([System.Windows.Controls.Canvas]::GetTop($bird)-$edge[1]) -gt .01) 'Maximized-window perimeter escape stalled.'
   } finally {
     $script:spiderActive=$false; $script:companionSettings.FlightMode=$savedMode; $script:activeRect=$savedRect

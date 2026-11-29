@@ -51,11 +51,11 @@ function Save-NectarDetail {
 function Test-MenuPause { return (Get-Date) -lt $script:menuPauseUntil -or $menu.IsOpen }
 
 function Begin-NectarVisit {
-  Set-Position $bird $script:targetX $script:targetY
+  Set-Position $bird $script:birdRuntime.TargetX $script:birdRuntime.TargetY
   $script:nectarBorn=$script:animationClock.ElapsedMilliseconds
   $script:nectarMirror=$script:nectarApproachMirror
   $script:cursorVisit=$null
-  Show-State 'drinking' ''; $script:stateUntil=[datetime]::MaxValue
+  Show-State 'drinking' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue
 }
 
 function Get-NectarTarget {
@@ -68,14 +68,14 @@ function Get-NectarTarget {
 
 function Update-NectarVisit([long]$elapsed) {
   if($script:flowerBee){return}
-  if ($script:state -eq 'garden-drinking') { return }
-  if ($script:state -ne 'drinking') { $script:nectarBorn=$null; return }
+  if ($script:birdRuntime.State -eq 'garden-drinking') { return }
+  if ($script:birdRuntime.State -ne 'drinking') { $script:nectarBorn=$null; return }
   if (-not $script:gift) { $script:nectarBorn=$null; Show-State 'idle' ''; return }
   if ($elapsed-$script:nectarBorn -lt 5000) { return }
   $canvas.Children.Remove($script:gift.Element); $script:gift=$null
   $script:nectarBorn=$null; $script:flowerVisits++
-  Add-PetCloud 'Flowers'; Show-State 'happy' ''; $script:stateUntil=(Get-Date).AddSeconds(3)
-  $script:hoverUntil=[datetime]::MinValue; Choose-RoamTarget
+  Add-PetCloud 'Flowers'; Show-State 'happy' ''; $script:birdRuntime.StateUntil=(Get-Date).AddSeconds(3)
+  $script:birdRuntime.HoverUntil=[datetime]::MinValue; Choose-RoamTarget
 }
 
 function Test-NectarVisits {

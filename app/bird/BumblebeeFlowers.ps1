@@ -41,7 +41,7 @@ function Stop-FlowerBee {
 function Set-FlowerBeePhase([string]$phase,[long]$elapsed){
   $bee=$script:flowerBee;$bee.Stage=$phase;$bee.Born=$elapsed
   $prefix=if($bee.Source -eq 'garden'){'garden-bee-'}else{'bee-'}
-  Show-State ($prefix+$phase) ''; $script:stateUntil=[datetime]::MaxValue
+  Show-State ($prefix+$phase) ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue
 }
 function Start-FlowerBee([string]$source,[int]$appearanceRoll=-1,[int]$winnerRoll=-1,[int]$edge=-1){
   if($script:flowerBee -or $script:restMode -or $script:spiderActive -or $web.Visibility -eq 'Visible'){return $false}
@@ -85,18 +85,18 @@ function Complete-FlowerBee {
     if($garden.Index -ge 3){$garden.Stage='done';$garden.VisitBorn=$script:animationClock.ElapsedMilliseconds;Show-State 'garden-finished' '';Choose-RoamTarget}
     else{$garden.Stage='flying';Show-State 'garden-flying' ''}
   }elseif($script:gift){
-    if($won){Show-State 'gift' ''; $script:hoverUntil=[datetime]::MinValue}
+    if($won){Show-State 'gift' ''; $script:birdRuntime.HoverUntil=[datetime]::MinValue}
     else{$canvas.Children.Remove($script:gift.Element);$script:gift=$null;Show-State 'idle' '';Choose-RoamTarget}
   }else{Show-State 'idle' '';Choose-RoamTarget}
-  $script:stateUntil=[datetime]::MaxValue
+  $script:birdRuntime.StateUntil=[datetime]::MaxValue
 }
 function Update-FlowerBee([double]$dt,[long]$elapsed){
   $bee=$script:flowerBee;if(-not $bee){return}
   $currentOwner=if($bee.Source -eq 'garden'){$script:growingGarden}else{$script:gift}
-  if(-not [object]::ReferenceEquals($bee.Owner,$currentOwner) -or $script:state -notmatch '^(garden-)?bee-'){Stop-FlowerBee;return}
+  if(-not [object]::ReferenceEquals($bee.Owner,$currentOwner) -or $script:birdRuntime.State -notmatch '^(garden-)?bee-'){Stop-FlowerBee;return}
   $bee.Element.Width=$bird.Width*.60;$bee.Element.Height=$bee.Element.Width;$bee.Size=$bee.Element.Width
   $bee.Element.Source=$script:beeFrames[[int][Math]::Floor($elapsed/55)%$script:beeFrames.Count]
-  if((Test-MenuPause) -or $bird.IsMouseCaptured -or $script:dragging -or (Test-ItemHeld $bee.Element)){
+  if((Test-MenuPause) -or $bird.IsMouseCaptured -or $script:birdRuntime.Dragging -or (Test-ItemHeld $bee.Element)){
     $bee.Born+=[Math]::Max(0,$elapsed-$bee.LastTick);$bee.LastTick=$elapsed
     if(Test-ItemHeld $bee.Element){Set-Position $bee.Cues ([Windows.Controls.Canvas]::GetLeft($bee.Element)+$bee.Size*.6) ([Windows.Controls.Canvas]::GetTop($bee.Element)+$bee.Size*.03);$bee.Pollen.Visibility='Collapsed'}
     return
@@ -163,8 +163,8 @@ function Test-FlowerBee {
     Assert-Refinement ($bee.Born -ge $born+1000) 'Menu pause did not suspend the bee encounter.'
     $script:menuPauseUntil=[datetime]::MinValue
     Update-FlowerBee .015 ($bee.Born+1500);Assert-Refinement ($bee.Stage -eq 'bird-chase') 'Bird chase did not start.'
-    Update-FlowerBee .015 ($bee.Born+2600);Assert-Refinement (-not $script:flowerBee -and $script:state -eq 'gift') 'Winning bird did not return to nectar.'
-    $target=Get-NectarTarget;$script:targetX=$target[0];$script:targetY=$target[1];Begin-NectarVisit;Update-NectarVisit ($script:nectarBorn+5000)
+    Update-FlowerBee .015 ($bee.Born+2600);Assert-Refinement (-not $script:flowerBee -and $script:birdRuntime.State -eq 'gift') 'Winning bird did not return to nectar.'
+    $target=Get-NectarTarget;$script:birdRuntime.TargetX=$target[0];$script:birdRuntime.TargetY=$target[1];Begin-NectarVisit;Update-NectarVisit ($script:nectarBorn+5000)
     Assert-Refinement (-not $script:gift) 'Winning bird failed to drink nectar.'
   }
   Give-Flower 'Pink roses';Start-FlowerBee 'gift' 0 50 0 | Out-Null;$bee=$script:flowerBee

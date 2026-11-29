@@ -267,8 +267,8 @@ function Set-PetAppearance([int]$sizeIndex,[string]$paletteName) {
   $spider.Width=$bird.Width*2/1.5; $spider.Height=$bird.Height*1.6/1.5; $web.Width=$bird.Width*1.15; $web.Height=$bird.Height*1.15
   Set-Position $bird ([Math]::Max(0,[Math]::Min($window.Width-$bird.Width,[System.Windows.Controls.Canvas]::GetLeft($bird)))) ([Math]::Max(0,[Math]::Min($window.Height-$bird.Height,[System.Windows.Controls.Canvas]::GetTop($bird))))
   foreach ($cloud in $script:clouds) { $canvas.Children.Remove($cloud.Element) }; $script:clouds.Clear()
-  if ($script:state -eq 'sleeping') { Place-SleepingBird }
-  if ($script:state -eq 'resting') { Place-RestBranch }
+  if ($script:birdRuntime.State -eq 'sleeping') { Place-SleepingBird }
+  if ($script:birdRuntime.State -eq 'resting') { Place-RestBranch }
   Update-BirdPose 0
   Update-PetBirdIcon
 }
@@ -305,7 +305,7 @@ function Add-RefinementMenus {
 
 function Update-RestMenus {
   if (-not $script:wakeItem) { return }
-  $resting=$script:state -eq 'resting'
+  $resting=$script:birdRuntime.State -eq 'resting'
   $script:wakeItem.Visibility=if ($resting) { 'Visible' } else { 'Collapsed' }; $script:trayWake.Available=$resting
   foreach ($entry in $menu.Items) { $entry.IsEnabled=(-not $resting -or $entry.Header -in @('Wake up','Size','Color','Change appearance','Bye bye')) }
   foreach ($entry in $trayMenu.Items) { if ($entry -ne $trayHeader) { $entry.Enabled=(-not $resting -or $entry.Text -in @('Wake up','Size','Color','Change appearance','Bye bye')) } }
@@ -327,34 +327,34 @@ function Start-Rest {
   foreach ($actor in $script:playSprites) { $canvas.Children.Remove($actor.Element) }; $script:playSprites.Clear()
   foreach ($food in $script:foodItems) { $canvas.Children.Remove($food.Element) }; $script:foodItems.Clear()
   foreach ($cloud in $script:clouds) { $canvas.Children.Remove($cloud.Element) }; $script:clouds.Clear()
-  $script:cursorVisit=$null; $script:state='resting'; $script:stateUntil=[datetime]::MaxValue
+  $script:cursorVisit=$null; $script:birdRuntime.State='resting'; $script:birdRuntime.StateUntil=[datetime]::MaxValue
   $script:restMode=$true; Start-BranchRoutine 'neutral' 'rest'; Update-BirdPose 0; Update-RestMenus
 }
 
 function Wake-Pet {
-  if (-not $script:restMode -and $script:state -ne 'resting') { return }
+  if (-not $script:restMode -and $script:birdRuntime.State -ne 'resting') { return }
   if($script:branchRoutine -and $script:branchRoutine.Kind -eq 'sleep' -and -not $script:branchRoutine.Waking){
     $script:branchRoutine.Waking=$true; $script:branchRoutine.Born=$script:animationClock.ElapsedMilliseconds; return
   }
   $script:restMode=$false; Stop-BranchRoutine
-  $script:branch.Visibility='Collapsed'; Show-State 'idle' ''; $script:stateUntil=[datetime]::MaxValue
+  $script:branch.Visibility='Collapsed'; Show-State 'idle' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue
   $now=Get-Date; $script:nextSparkle=$now.AddSeconds(20); $script:nextCursorVisit=$now.AddSeconds(20)
   $script:nextWaterfall=$now.AddMinutes(5); $script:nextSpider=$now.AddMinutes(10); $script:nextNap=$now.AddSeconds(90); $script:nextPlay=$now.AddMinutes(2); $script:nextNatureVisit=$now.AddSeconds(90)
-  Choose-RoamTarget; $script:hoverUntil=[datetime]::MinValue; Update-RestMenus
+  Choose-RoamTarget; $script:birdRuntime.HoverUntil=[datetime]::MinValue; Update-RestMenus
 }
 
 function Handle-PetClick {
   if ($script:spiderActive) { if ($script:spiderPhase -eq 'pursuit') { Start-Counterattack }; return }
-  if ($script:state -eq 'resting') { Wake-Pet; return }
+  if ($script:birdRuntime.State -eq 'resting') { Wake-Pet; return }
   if ($script:doubleClick) { Start-Rest; return }
   Add-PetCloud 'Hearts'; Add-PetCloud 'Stars'
 }
 
 function Begin-PetDrag {
-  if($script:restMode){$script:dragging=$true;$script:state='resting';$script:stateUntil=[datetime]::MaxValue;Place-RestBranch;Update-RestMenus;return}
+  if($script:restMode){$script:birdRuntime.Dragging=$true;$script:birdRuntime.State='resting';$script:birdRuntime.StateUntil=[datetime]::MaxValue;Place-RestBranch;Update-RestMenus;return}
   Stop-BranchRoutine
   $script:branch.Visibility='Collapsed'
-  $nest.Visibility='Collapsed'; $script:dragging=$true; $script:stateUntil=[datetime]::MaxValue; Show-State 'flapping' ''
+  $nest.Visibility='Collapsed'; $script:birdRuntime.Dragging=$true; $script:birdRuntime.StateUntil=[datetime]::MaxValue; Show-State 'flapping' ''
 }
 
 function Update-BirdPose([int]$frameIndex) {
@@ -366,10 +366,10 @@ function Update-BirdPose([int]$frameIndex) {
   # Keep an angle near a sector boundary from flickering between two models.
   ([System.Windows.Media.ScaleTransform]$bird.RenderTransform).ScaleX=$script:displayMirror
   if ($script:branchRoutine) { $bird.Source=Get-BranchRoutinePose; ([System.Windows.Media.ScaleTransform]$bird.RenderTransform).ScaleX=1 }
-  elseif ($script:state -eq 'sleeping') { $bird.Source=$script:sleepSprite }
-  elseif ($script:state -eq 'resting') { $bird.Source=$script:restSprite }
-  elseif ($script:state -eq 'nesting') { $bird.Source=$script:restSprite }
-  elseif ($script:state -in @('drinking','garden-drinking')) {
+  elseif ($script:birdRuntime.State -eq 'sleeping') { $bird.Source=$script:sleepSprite }
+  elseif ($script:birdRuntime.State -eq 'resting') { $bird.Source=$script:restSprite }
+  elseif ($script:birdRuntime.State -eq 'nesting') { $bird.Source=$script:restSprite }
+  elseif ($script:birdRuntime.State -in @('drinking','garden-drinking')) {
     $bird.Source=Get-NectarFlappingPose $frameIndex
     ([System.Windows.Media.ScaleTransform]$bird.RenderTransform).ScaleX=$script:nectarMirror
   }
@@ -392,7 +392,7 @@ function Update-WindowAvoidance {
 function Get-SafeFlightTarget([double]$x,[double]$y) {
   $screenPoint=Get-ScreenPoint $x $y $bird.Width $bird.Height; $x=$screenPoint[0]; $y=$screenPoint[1]
   $rect=$script:activeRect
-  if (-not $rect -or $script:companionSettings.FlightMode -eq 'Active' -or $script:state -eq 'washing') { return ,@($x,$y) }
+  if (-not $rect -or $script:companionSettings.FlightMode -eq 'Active' -or $script:birdRuntime.State -eq 'washing') { return ,@($x,$y) }
   $blocked=[System.Windows.Rect]::new($rect.X-$bird.Width-6,$rect.Y-$bird.Height-6,$rect.Width+$bird.Width+12,$rect.Height+$bird.Height+12)
   if (-not $blocked.Contains([System.Windows.Point]::new($x,$y))) { return ,@($x,$y) }
   $candidates=@(@(($blocked.Left-1),$y),@(($blocked.Right+1),$y),@($x,($blocked.Top-1)),@($x,($blocked.Bottom+1)))
@@ -406,7 +406,7 @@ function Choose-RoamTarget {
   $display=$screens[$script:random.Next($screens.Count)].Bounds
   $x=$display.Left-$left+$script:random.NextDouble()*[Math]::Max(0,$display.Width-$bird.Width)
   $y=$display.Top-$top+$script:random.NextDouble()*[Math]::Max(0,$display.Height-$bird.Height)
-  $target=Get-SafeFlightTarget $x $y; $script:targetX=$target[0]; $script:targetY=$target[1]
+  $target=Get-SafeFlightTarget $x $y; $script:birdRuntime.TargetX=$target[0]; $script:birdRuntime.TargetY=$target[1]
 }
 
 function Test-FlightSegment($rect,[double]$ax,[double]$ay,[double]$bx,[double]$by) {
@@ -422,7 +422,7 @@ function Test-FlightSegment($rect,[double]$ax,[double]$ay,[double]$bx,[double]$b
 
 function Get-FlightWaypoint([double]$bx,[double]$by,[double]$x,[double]$y) {
   $safe=Get-SafeFlightTarget $x $y; $x=$safe[0]; $y=$safe[1]
-  if (-not $script:activeRect -or $script:companionSettings.FlightMode -eq 'Active' -or $script:state -eq 'washing') { return ,@($x,$y) }
+  if (-not $script:activeRect -or $script:companionSettings.FlightMode -eq 'Active' -or $script:birdRuntime.State -eq 'washing') { return ,@($x,$y) }
   $rect=$script:activeRect
   $blocked=[System.Windows.Rect]::new($rect.X-$bird.Width-6,$rect.Y-$bird.Height-6,$rect.Width+$bird.Width+12,$rect.Height+$bird.Height+12)
   if ($blocked.Contains([System.Windows.Point]::new($bx,$by))) {
@@ -447,7 +447,7 @@ function Start-InteractionTest {
   $script:interactionTestTimer.Add_Tick({ param($sender,$eventArgs)
     switch ($script:testStep) {
       0 {
-        Assert-Refinement ($script:eatenCount -eq 3) 'Food pickup regression.'
+        Assert-Refinement ($script:birdRuntime.EatenCount -eq 3) 'Food pickup regression.'
         $appearanceMenu=@($menu.Items | Where-Object Header -eq 'Change appearance')[0]; $appearanceMenu.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.MenuItem]::ClickEvent))
         $originalName=$script:companionSettings.PetName
         $choices=$script:appearanceWindow.Tag; $choices.Size.SelectedIndex=1; $choices.Palettes.SelectedIndex=1; $choices.Mode.SelectedIndex=0; $choices.Style.SelectedIndex=1; $choices.Name.Text='Milo'
@@ -488,9 +488,9 @@ function Start-InteractionTest {
       1 { Save-PrototypeScene 'preview-quiet-effects'; Give-Lavender; Assert-Refinement ($script:gift.Element.Width -eq 225 -and $script:gift.Element.Height -eq 315) 'Lavender dimensions are incorrect.'; $script:gift.X=[System.Windows.Controls.Canvas]::GetLeft($bird)+$bird.Width*.76-$script:gift.Element.Width*.5; $script:gift.Y=[System.Windows.Controls.Canvas]::GetTop($bird)+$bird.Height*.44-$script:gift.Element.Height*.25; Set-Position $script:gift.Element $script:gift.X $script:gift.Y }
       2 {
         Test-NectarVisits
-        Assert-Refinement ($script:state -eq 'drinking' -and $script:gift -and $script:flowerVisits -eq 0) 'The bird did not start drinking.'
+        Assert-Refinement ($script:birdRuntime.State -eq 'drinking' -and $script:gift -and $script:flowerVisits -eq 0) 'The bird did not start drinking.'
         Update-NectarVisit ($script:nectarBorn+4999)
-        Assert-Refinement ($script:state -eq 'drinking' -and $script:gift) 'Nectar drinking ended before five seconds.'
+        Assert-Refinement ($script:birdRuntime.State -eq 'drinking' -and $script:gift) 'Nectar drinking ended before five seconds.'
         Save-PrototypeScene 'preview-nectar-visit'
         Save-NectarDetail
         Update-NectarVisit ($script:nectarBorn+5000)
@@ -500,22 +500,22 @@ function Start-InteractionTest {
       }
       3 { Save-PrototypeScene 'preview-color-butterflies'; Start-NaturePlay 'Leaves'; Assert-Refinement ($script:leafFrames.Count -eq 6 -and $script:playSprites.Count -eq 18) 'Leaf colors or count are incorrect.'; for ($i=0;$i -lt $script:playSprites.Count;$i++) { $script:playSprites[$i].X=$window.Width/2-200+($i%6)*65; $script:playSprites[$i].Y=$window.Height/2-200+[Math]::Floor($i/6)*65 } }
       4 { Save-PrototypeScene 'preview-color-leaves'; Start-Nest }
-      5 { Assert-Refinement ($bird.Source -eq $script:restSprite) 'Nest wings are not still.'; Show-State 'sleeping' ''; $script:stateUntil=(Get-Date).AddSeconds(15) }
+      5 { Assert-Refinement ($bird.Source -eq $script:restSprite) 'Nest wings are not still.'; Show-State 'sleeping' ''; $script:birdRuntime.StateUntil=(Get-Date).AddSeconds(15) }
       6 {
         Save-PrototypeScene 'preview-consistent-sleep'; Assert-Refinement ($nest.Visibility -eq 'Visible' -and $script:branchRoutine.Kind -eq 'sleep') 'Animated sleep or nest is missing.'
-        Begin-PetDrag; Assert-Refinement ($nest.Visibility -eq 'Collapsed') 'Dragging did not remove the nest.'; $script:dragging=$false
+        Begin-PetDrag; Assert-Refinement ($nest.Visibility -eq 'Collapsed') 'Dragging did not remove the nest.'; $script:birdRuntime.Dragging=$false
         $script:doubleClick=$true; Handle-PetClick; $script:doubleClick=$false
-        Assert-Refinement ($script:state -eq 'resting' -and $script:wakeItem.Visibility -eq 'Visible' -and $script:trayWake.Available) 'Double-click Rest or Wake up menu failed.'
+        Assert-Refinement ($script:birdRuntime.State -eq 'resting' -and $script:wakeItem.Visibility -eq 'Visible' -and $script:trayWake.Available) 'Double-click Rest or Wake up menu failed.'
         $script:restX=[System.Windows.Controls.Canvas]::GetLeft($bird); $script:restY=[System.Windows.Controls.Canvas]::GetTop($bird)
         $script:nextWaterfall=$script:nextSpider=$script:nextPlay=$script:nextNap=$script:nextSparkle=$script:nextNatureVisit=$script:nextCursorVisit=(Get-Date).AddSeconds(-1)
         Feed 'Fruit'; Give-Lavender; Start-Spider; Start-Waterfall; Start-NaturePlay 'Leaves'; Start-Nest
       }
       7 {
-        Assert-Refinement ($script:state -eq 'resting' -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0 -and $script:clouds.Count -eq 0 -and -not $script:spiderActive -and -not $script:bath) 'Events interrupted Rest.'
+        Assert-Refinement ($script:birdRuntime.State -eq 'resting' -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0 -and $script:clouds.Count -eq 0 -and -not $script:spiderActive -and -not $script:bath) 'Events interrupted Rest.'
         Assert-Refinement ([System.Windows.Controls.Canvas]::GetLeft($bird) -eq $script:restX -and [System.Windows.Controls.Canvas]::GetTop($bird) -eq $script:restY) 'Resting bird moved.'
         Save-PrototypeScene 'preview-rest'; Handle-PetClick
         if($script:branchRoutine -and $script:branchRoutine.Waking){Update-BranchRoutines ($script:branchRoutine.Born+960)}
-        Assert-Refinement ($script:state -ne 'resting' -and $script:wakeItem.Visibility -eq 'Collapsed' -and -not $script:trayWake.Available) 'Single-click wake failed.'
+        Assert-Refinement ($script:birdRuntime.State -ne 'resting' -and $script:wakeItem.Visibility -eq 'Collapsed' -and -not $script:trayWake.Available) 'Single-click wake failed.'
         $savedTestFlag=$SmokeTest
         try { $SmokeTest=$false; $script:nextWindowPoll=[datetime]::MinValue; Update-WindowAvoidance } finally { $SmokeTest=$savedTestFlag }
         $script:activeRect=[System.Windows.Rect]::new(400,250,600,500)
@@ -539,7 +539,7 @@ function Start-InteractionTest {
       }
       10 {
         Assert-Refinement (-not $script:bath -and $waterfall.Visibility -eq 'Collapsed') 'Water did not stop after the exit.'
-        Assert-Refinement ($script:state -eq 'drying' -and $script:branchRoutine.Kind -eq 'dry') 'Successful bath did not perch and shake dry.'
+        Assert-Refinement ($script:birdRuntime.State -eq 'drying' -and $script:branchRoutine.Kind -eq 'dry') 'Successful bath did not perch and shake dry.'
         Save-PrototypeScene 'preview-shake-dry'; Update-BranchRoutines ($script:branchRoutine.Born+5000)
         $script:nextSparkle=(Get-Date).AddSeconds(-1); foreach ($cloud in $script:clouds) { $canvas.Children.Remove($cloud.Element) }; $script:clouds.Clear()
       }
@@ -557,7 +557,7 @@ function Start-InteractionTest {
         }
       }
       14 {
-        Assert-Refinement ($script:eatenCount -eq 9 -and $script:foodItems.Count -eq 0) 'Six animated fly pickups failed.'
+        Assert-Refinement ($script:birdRuntime.EatenCount -eq 9 -and $script:foodItems.Count -eq 0) 'Six animated fly pickups failed.'
         $b=$screens[0].Bounds
         Set-Position $bird ($b.Left-$left+($b.Width-$bird.Width)/2) ($b.Top-$top+($b.Height-$bird.Height)/2)
         Start-Spider
@@ -566,11 +566,11 @@ function Start-InteractionTest {
         $script:escapeStartX=[System.Windows.Controls.Canvas]::GetLeft($bird)
       }
       15 {
-        Assert-Refinement ($script:state -eq 'scared' -and $script:spiderActive -and [System.Windows.Controls.Canvas]::GetLeft($bird) -gt $script:escapeStartX) 'Live spider chase did not trigger scared flight.'
+        Assert-Refinement ($script:birdRuntime.State -eq 'scared' -and $script:spiderActive -and [System.Windows.Controls.Canvas]::GetLeft($bird) -gt $script:escapeStartX) 'Live spider chase did not trigger scared flight.'
         Save-PrototypeScene 'preview-scared-escape'
         $script:doubleClick=$false
         $click=[System.Windows.Input.MouseButtonEventArgs]::new([System.Windows.Input.Mouse]::PrimaryDevice,0,[System.Windows.Input.MouseButton]::Left); $click.RoutedEvent=[System.Windows.UIElement]::MouseLeftButtonUpEvent; $bird.RaiseEvent($click)
-        Assert-Refinement ($script:spiderPhase -eq 'counter' -and $script:state -eq 'counterattack' -and $script:lightning.Visibility -eq 'Visible' -and $script:redBirdFrames.Count -gt 0) 'Bird click did not reverse the chase.'
+        Assert-Refinement ($script:spiderPhase -eq 'counter' -and $script:birdRuntime.State -eq 'counterattack' -and $script:lightning.Visibility -eq 'Visible' -and $script:redBirdFrames.Count -gt 0) 'Bird click did not reverse the chase.'
         Assert-Refinement ((Get-PetSpeed) -eq 792 -and (Get-MenuValue $modeBox) -eq 'Active') 'Counterattack speed or Active startup default failed.'
         Save-PrototypeScene 'preview-counterattack'
         Save-CounterDetail 'counterattack-detail'
@@ -585,7 +585,7 @@ function Start-InteractionTest {
         Start-Spider; Set-Position $spider ([System.Windows.Controls.Canvas]::GetLeft($bird)) ([System.Windows.Controls.Canvas]::GetTop($bird))
       }
       18 {
-        Assert-Refinement ($script:state -eq 'trapped' -and $web.Visibility -eq 'Visible') 'Normal spider capture failed.'
+        Assert-Refinement ($script:birdRuntime.State -eq 'trapped' -and $web.Visibility -eq 'Visible') 'Normal spider capture failed.'
         Save-Bird
         $rightClick=[System.Windows.Input.MouseButtonEventArgs]::new([System.Windows.Input.Mouse]::PrimaryDevice,0,[System.Windows.Input.MouseButton]::Right)
         $rightClick.RoutedEvent=[System.Windows.UIElement]::PreviewMouseRightButtonDownEvent; $bird.RaiseEvent($rightClick)

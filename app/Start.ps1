@@ -55,6 +55,7 @@ if ($FoxTest) {
 }
 if ($InteractionTest) {
     . (Join-Path $script:root 'tests/BirdBehaviorPolicyTests.ps1')
+    . (Join-Path $script:root 'tests/BirdRuntimeStateTests.ps1')
 }
 . (Join-Path $script:root 'session/Select-Companion.ps1')
 if ($script:selectionCancelled) { exit 0 }

@@ -54,8 +54,8 @@ function Update-ConnectedScreens {
   $script:activeRect=$null; $script:nextWindowPoll=[datetime]::MinValue
   if ($script:bath) { $script:bath=$null; $waterfall.Visibility='Collapsed'; $script:bathActor.Visibility='Collapsed'; $bird.Opacity=1; Show-State 'idle' '' }
   Set-Position $bird ([System.Windows.Controls.Canvas]::GetLeft($bird)) ([System.Windows.Controls.Canvas]::GetTop($bird))
-  if ($script:state -eq 'resting') { Place-RestBranch }
-  if ($script:state -eq 'sleeping') { Place-SleepingBird }
+  if ($script:birdRuntime.State -eq 'resting') { Place-RestBranch }
+  if ($script:birdRuntime.State -eq 'sleeping') { Place-SleepingBird }
   Choose-RoamTarget
 }
 

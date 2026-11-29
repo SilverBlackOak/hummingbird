@@ -23,10 +23,6 @@ $ErrorActionPreference = 'Stop'
 $script:dpiScale=[OverlayNative]::GetDpiForSystem()/96.0
 
 $script:random = [Random]::new()
-$script:state = 'idle'
-$script:dragging = $false
-$script:pressAt = [datetime]::MinValue
-$script:dragOffset = [System.Windows.Point]::new(0, 0)
 $script:spiderActive = $false
 $script:spiderUntil = [datetime]::MinValue
 $script:nextPlay = (Get-Date).AddMinutes(2)
@@ -34,13 +30,8 @@ $script:nextCuriosity = (Get-Date).AddMinutes(3)
 $script:nextWaterfall = (Get-Date).AddMinutes(5)
 $script:nextSpider = (Get-Date).AddMinutes(8 + $script:random.NextDouble() * 4)
 $script:nextNap = (Get-Date).AddSeconds(75 + $script:random.Next(75))
-$script:targetX = 0; $script:targetY = 0; $script:hoverUntil = [datetime]::MinValue
 $script:foodItems = [Collections.Generic.List[object]]::new()
-$script:stateUntil = [datetime]::MaxValue
 $script:speechUntil = [datetime]::MinValue
-$script:lastFrameTime = 0
-$script:facing = 1
-$script:eatenCount = 0
 
 function Get-ConnectedScreens {
   return @(foreach ($display in [System.Windows.Forms.Screen]::AllScreens) {
