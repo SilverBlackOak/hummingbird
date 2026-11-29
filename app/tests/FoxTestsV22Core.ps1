@@ -16,7 +16,7 @@ function Test-FoxCore {
   $unique=@($p[$state] | ForEach-Object {[Convert]::ToBase64String((Get-FoxTestPixels $_))} | Select-Object -Unique)
   Assert-Refinement ($unique.Count -ge 5) ('Static cycle: '+$state)
  }
- $script:companionSettings.FlightMode='Active';$script:foxSurfaceTest=@();Update-FoxSupports $true
+ $script:companionSettings.FlightMode='Active';$script:foxWorldRuntime.SurfaceTest=@();Update-FoxSupports $true
  foreach($size in 0..2){
   Set-FoxAppearance $size 'Silver' 'Crystal';Reset-FoxTestFloor;$f=$script:fox;$b=Get-FoxBounds
   Set-FoxAction 'walk' 30;$f.TargetX=$b.Right-$script:foxImage.Width;$f.Speed=45;$f.Velocity=45;$f.NextSpeed=1e9;$now=$f.Born;$x=$f.X;$stride=$f.Stride
@@ -43,7 +43,7 @@ function Test-FoxCore {
  Assert-Refinement ((@($script:foxMenu.Items | ForEach-Object Header) -join ',') -eq 'Rest,Wake up,Change appearance,Revert to v27,Exit') 'Revert command is missing or movement commands returned.'
  Reset-FoxTestFloor;Set-FoxAction 'tail' 4.8;$born=$f.Born;Update-FoxPose ($born+800);$frame=$f.LastPose;Update-FoxPose ($born+1800)
  Assert-Refinement ($f.LastPose -ne $frame -and [Math]::Abs(($f.Until-$born)/2400-2) -lt .001) 'Tail loop froze or exits mid-turn.'
- $script:foxSurfaceTest=$null;Reset-FoxTestFloor
+ $script:foxWorldRuntime.SurfaceTest=$null;Reset-FoxTestFloor
  [Console]::WriteLine('PASS: complete pixel cycles, five colors, distance cadence, no in-place gait, bounded hops, mirrored sleep, animated ZZZ, Rest drag and context menus.')
 }
 function Start-FoxTests {

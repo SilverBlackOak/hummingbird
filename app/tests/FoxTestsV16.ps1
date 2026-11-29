@@ -41,7 +41,7 @@ function Test-FoxCore {
   for($k=0;$k -lt $bytes.Length;$k+=4){if($bytes[$k+3] -gt 0){Assert-Refinement ($bytes[$k+3] -eq 255) 'Pixel mode has blurred alpha.';$colors[($bytes[$k..($k+2)] -join ',')]=$true}}
   Assert-Refinement ($frame.PixelWidth -eq 64 -and $frame.PixelHeight -eq 45 -and $colors.Count -le 32) 'Pixel grid/palette is not controlled.'
  }
- $script:companionSettings.FlightMode='Active';$script:foxSurfaceTest=@();Update-FoxSupports $true
+ $script:companionSettings.FlightMode='Active';$script:foxWorldRuntime.SurfaceTest=@();Update-FoxSupports $true
  foreach($size in 0..2){Set-FoxAppearance $size 'Silver' 'Crystal';Reset-FoxTestFloor;$f=$script:fox;$b=Get-FoxBounds
   Set-FoxAction 'walk' 30;$f.TargetX=$b.Right-$script:foxImage.Width;$f.Speed=45;$f.Velocity=45;$f.NextSpeed=1e9;$x=$f.X;$stride=$f.Stride;$now=$f.Born
   Update-FoxMotion ($now+25) .025 0 $f.Ground;Update-FoxPose ($now+25)
@@ -64,14 +64,14 @@ function Test-FoxCore {
  }
  Set-FoxAppearance 1 'Silver' 'Crystal';Reset-FoxTestFloor;$b=Get-FoxBounds;$f=$script:fox
  $rect=[pscustomobject]@{Left=($b.Left+$left)*$script:dpiScale;Right=($b.Right+$left)*$script:dpiScale;Top=($b.Top+$top+30)*$script:dpiScale;Bottom=($b.Bottom+$top-180)*$script:dpiScale}
- $script:foxSurfaceTest=@([pscustomobject]@{Handle=123;Rect=$rect});Update-FoxSupports $true;$support=$script:foxSupports | Where-Object Handle -eq 123 | Select-Object -First 1
+ $script:foxWorldRuntime.SurfaceTest=@([pscustomobject]@{Handle=123;Rect=$rect});Update-FoxSupports $true;$support=$script:foxWorldRuntime.Supports | Where-Object Handle -eq 123 | Select-Object -First 1
  Assert-Refinement ($support -and [Math]::Abs($support.Ground-($b.Bottom-180)) -lt .001) 'Window bottom was not enumerated.'
  $f.Route=$support;Start-FoxJump ($b.Left+150) $support.Ground
  foreach($hop in 0..4){if($f.Jump){$born=$f.Born;Update-FoxMotion ($born+$f.Jump.Duration+.1) .025 0 0};if($f.Route){Start-FoxJump ($b.Left+150) $support.Ground}}
  Assert-Refinement ($f.Support.Kind -eq 'window' -and -not $f.Route -and $f.Ground -eq $support.Ground) 'Multi-hop window route failed.'
  Set-FoxAction 'walk' 30;$f.TargetX=$support.X1;$f.NextCursor=1e9;Update-FoxMotion ($f.Born+25) .025 0 0
  Assert-Refinement ($f.X -ge $support.X0 -and $f.X+$script:foxImage.Width -le $support.X1) 'Walk left window support.'
- $script:foxSurfaceTest=@();Update-FoxSupports $true;Update-FoxMotion ($f.Born+50) .025 0 0
+ $script:foxWorldRuntime.SurfaceTest=@();Update-FoxSupports $true;Update-FoxMotion ($f.Born+50) .025 0 0
  Assert-Refinement ($f.Route -and $f.Route.Kind -eq 'floor') 'Closed window did not route to floor.'
  Reset-FoxTestFloor;$f.Facing=-1;Set-FoxRest;$born=$f.Born;Update-FoxPose ($born+3000)
  Assert-Refinement ($script:foxImage.Source -eq $f.Poses.sleep[-1] -and $script:foxImage.RenderTransform.ScaleX -eq -1) 'Sleep lost heading or curled pose.'
@@ -92,7 +92,7 @@ function Test-FoxCore {
  $f.PressAt=$script:desktopContext.Clock.Elapsed.TotalMilliseconds-600;Move-FoxDrag ([Windows.Point]::new(350,350));Assert-Refinement $f.Dragging 'Hold drag failed.'
  $up=[Windows.Input.MouseButtonEventArgs]::new([Windows.Input.Mouse]::PrimaryDevice,0,[Windows.Input.MouseButton]::Left);$up.RoutedEvent=[Windows.UIElement]::PreviewMouseLeftButtonUpEvent;$script:foxImage.RaiseEvent($up);Assert-Refinement ($f.Rest -and -not $script:foxImage.IsMouseCaptured) 'Release woke Rest or retained capture.';Wake-Fox
  $right=[Windows.Input.MouseButtonEventArgs]::new([Windows.Input.Mouse]::PrimaryDevice,0,[Windows.Input.MouseButton]::Right);$right.RoutedEvent=[Windows.UIElement]::PreviewMouseRightButtonDownEvent;$script:foxImage.RaiseEvent($right);Assert-Refinement ($f.PauseUntil-$script:desktopContext.Clock.Elapsed.TotalMilliseconds -gt 2950) 'Right-click pause missing.'
- $script:foxSurfaceTest=$null;Reset-FoxTestFloor
+ $script:foxWorldRuntime.SurfaceTest=$null;Reset-FoxTestFloor
  [Console]::WriteLine('PASS: 20-pose walk/run, 16-pose single-tail reference, checked neighboring silhouettes and loop seams, closest-pose phase entry, eased velocity, non-skipping speed-linked cadence, consistent scale/pixels, five colors, short hops/window supports, cursor/tail autonomy, mirrored sleep/ZZZ, menus and hold-drag/Rest latch.')
 }
 function Start-FoxTests {

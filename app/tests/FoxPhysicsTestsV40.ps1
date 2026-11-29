@@ -57,7 +57,7 @@ function Start-FoxTests {
  $surface=[FoxWindows+Surface]::new();$surface.Handle=424242
  $r=[FoxWindows+R]::new();$r.Left=[int](($b.Left+$left)*$script:dpiScale);$r.Right=[int](($b.Right+$left)*$script:dpiScale)
  $r.Bottom=[int](($script:foxP0TargetGround+$top)*$script:dpiScale);$r.Top=$r.Bottom-[int](180*$script:dpiScale);$surface.Rect=$r
- $script:foxSurfaceTest=@($surface);Update-FoxSupports $true
+ $script:foxWorldRuntime.SurfaceTest=@($surface);Update-FoxSupports $true
  Start-FoxJump ($f.X+25) $script:foxP0TargetGround
  $script:foxP0TestY=$f.Y;$script:foxP0TestBorn=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
  $f.PauseUntil=$script:foxP0TestBorn+3000
@@ -73,7 +73,7 @@ function Start-FoxTests {
    Assert-Refinement ([Math]::Abs($f.Ground-$script:foxP0TargetGround) -le 1) 'Native fox failed to reach the higher window surface.'
    Assert-Refinement ($f.MotionCorrections -eq 0) 'Normal interaction required controller correction.'
    Save-FoxDetailPreview $script:foxWindow 'DesktopCompanions_v43-landed'
-   $f.PauseUntil=0;$script:foxP0Timer.Stop();$script:foxSurfaceTest=$null;$f.FlightPhase='grounded';Reset-FoxTestFloor
+   $f.PauseUntil=0;$script:foxP0Timer.Stop();$script:foxWorldRuntime.SurfaceTest=$null;$f.FlightPhase='grounded';Reset-FoxTestFloor
    [Console]::WriteLine('PASS: native short local hop reaches a nearby window surface during click pause and queues idle until landing.')
    & $script:foxP0NativeTests
   }

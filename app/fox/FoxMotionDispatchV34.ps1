@@ -14,7 +14,7 @@
  if($f.Rest){return}
  if($f.Action -eq 'wake' -and $now -ge $f.Until){$f.LastPose=$f.Poses.wake[-1]}
  if($f.Support -and $f.Support.Kind -eq 'window'){
-  $s=$script:foxSupports | Where-Object Handle -eq $f.Support.Handle | Select-Object -First 1
+  $s=$script:foxWorldRuntime.Supports | Where-Object Handle -eq $f.Support.Handle | Select-Object -First 1
   if(-not $s){$f.Route=(Get-FoxLocalSupports | Where-Object Kind -eq 'floor' | Select-Object -First 1);$f.Support=$null;$f.Until=$now}
   elseif([Math]::Abs($s.Ground-$f.Ground) -gt 3 -or $f.X -lt $s.X0 -or $f.X+$script:foxImage.Width -gt $s.X1){$f.Route=$s;$f.Support=$null;$f.Until=$now}
   else{$f.Support=$s}

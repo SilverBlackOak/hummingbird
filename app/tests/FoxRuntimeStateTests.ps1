@@ -6,8 +6,10 @@ function Test-FoxRuntimeStateInitialization {
   'Grounded','FlightPhase','VerticalVelocity','PendingAction','PendingAppearance','LandingUntil','PreviousAction','DragPressPointer','MotionCorrections',
   'NextRoar','RoarNextNote','RoarLastNote','RoarFrame'
  )
- $savedFox=$script:fox;$savedRandom=$script:desktopContext.Random;$savedSupports=$script:foxSupports;$savedSurfaceTest=$script:foxSurfaceTest
+ $savedFox=$script:fox;$savedRandom=$script:desktopContext.Random;$savedSupports=@($script:foxWorldRuntime.Supports);$savedSurfaceTest=$script:foxWorldRuntime.SurfaceTest
  try {
+  $worldProperties=@($script:foxWorldRuntime.PSObject.Properties.Name | Sort-Object) -join ','
+  Assert-Refinement ($worldProperties -eq 'Supports,SurfaceTest' -and $script:foxWorldRuntime.Supports -is [array] -and $script:foxWorldRuntime.Supports.Count -eq 0 -and $null -eq $script:foxWorldRuntime.SurfaceTest) 'Fox world runtime defaults changed.'
   $seed=4817;$expectedFactoryRandom=[System.Random]::new($seed);$expectedFactoryFirst=$expectedFactoryRandom.Next()
   $probeRandom=[System.Random]::new($seed);$script:desktopContext.Random=$probeRandom
   $state=New-FoxRuntimeState
@@ -21,13 +23,14 @@ function Test-FoxRuntimeStateInitialization {
   $afterFactory=$probeRandom.Next();Assert-Refinement ($afterFactory -eq $expectedFactoryFirst) 'Fox state factory consumed a random value.'
 
   $expectedInitializerRandom=[System.Random]::new($seed);$expectedCursor=$expectedInitializerRandom.Next(15000);$expectedAfter=$expectedInitializerRandom.Next()
-  $script:desktopContext.Random=[System.Random]::new($seed);$script:fox=New-FoxRuntimeState
+  $script:desktopContext.Random=[System.Random]::new($seed);$script:fox=New-FoxRuntimeState;$script:foxWorldRuntime.Supports=@([pscustomobject]@{Kind='fixture'});$script:foxWorldRuntime.SurfaceTest=@()
   Initialize-FoxAutonomy
   $afterInitializer=$script:desktopContext.Random.Next()
   Assert-Refinement ($script:fox.NextCursor -eq 20000+$expectedCursor -and $afterInitializer -eq $expectedAfter) 'Fox initializer changed its random draw count or NextCursor schedule.'
+  Assert-Refinement ($script:foxWorldRuntime.Supports.Count -eq 0 -and $null -eq $script:foxWorldRuntime.SurfaceTest) 'Fox world runtime initialization did not clear support state and test override.'
   Assert-Refinement ($script:fox.WalkMode -eq 'travel' -and $script:fox.WalkLand -eq 0.0 -and $script:fox.Grounded -and $script:fox.FlightPhase -eq 'grounded' -and $script:fox.RoarLastNote -eq -1) 'Fox initializer changed consolidated defaults.'
   [Console]::WriteLine('PASS: complete Fox state schema, defaults, types and initializer random order.')
  } finally {
-  $script:fox=$savedFox;$script:desktopContext.Random=$savedRandom;$script:foxSupports=$savedSupports;$script:foxSurfaceTest=$savedSurfaceTest
+  $script:fox=$savedFox;$script:desktopContext.Random=$savedRandom;$script:foxWorldRuntime.Supports=$savedSupports;$script:foxWorldRuntime.SurfaceTest=$savedSurfaceTest
  }
 }

@@ -23,8 +23,9 @@ public static class FoxWindows {
  }
 }
 '@
+$script:foxWorldRuntime=[pscustomobject]@{Supports=@();SurfaceTest=$null}
 function Initialize-FoxAutonomyGround {
- $script:foxSupports=@();$script:foxSurfaceTest=$null
+ $script:foxWorldRuntime.Supports=@();$script:foxWorldRuntime.SurfaceTest=$null
  $script:fox.NextCursor=20000+$script:desktopContext.Random.Next(15000)
 }
 function Get-FoxFoot {return $script:foxImage.Height*164/180}
@@ -38,8 +39,8 @@ function Update-FoxSupports([bool]$force=$false){
  $now=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
  if(-not $force -and $now -lt $script:fox.SupportPoll){return};$script:fox.SupportPoll=$now+1000
  $editor=if($script:appearanceWindow){[Windows.Interop.WindowInteropHelper]::new($script:appearanceWindow).Handle.ToInt64()}else{0L}
- $surfaces=if($null -ne $script:foxSurfaceTest){$script:foxSurfaceTest}else{[FoxWindows]::Read($script:foxHandle.ToInt64(),$editor)}
- $script:foxSupports=@(foreach($display in $screens){$b=$display.Bounds;$x0=$b.Left-$left;$x1=$b.Right-$left;$bottom=$b.Bottom-$top
+ $surfaces=if($null -ne $script:foxWorldRuntime.SurfaceTest){$script:foxWorldRuntime.SurfaceTest}else{[FoxWindows]::Read($script:foxHandle.ToInt64(),$editor)}
+ $script:foxWorldRuntime.Supports=@(foreach($display in $screens){$b=$display.Bounds;$x0=$b.Left-$left;$x1=$b.Right-$left;$bottom=$b.Bottom-$top
   New-FoxSupport $x0 $x1 $bottom 'floor'
   foreach($surface in $surfaces){$r=$surface.Rect;$sx=[Math]::Max($x0,$r.Left/$script:dpiScale-$left);$ex=[Math]::Min($x1,$r.Right/$script:dpiScale-$left);$y=$r.Bottom/$script:dpiScale-$top
    if($ex-$sx -ge $script:foxImage.Width -and $y -ge $b.Top-$top+(Get-FoxFoot) -and $y -le $bottom-20){New-FoxSupport $sx $ex $y 'window' $surface.Handle}
@@ -48,7 +49,7 @@ function Update-FoxSupports([bool]$force=$false){
 }
 function Get-FoxLocalSupports {
  Update-FoxSupports;$b=Get-FoxBounds
- return @($script:foxSupports | Where-Object {$_.X0 -ge $b.Left-1 -and $_.X1 -le $b.Right+1})
+ return @($script:foxWorldRuntime.Supports | Where-Object {$_.X0 -ge $b.Left-1 -and $_.X1 -le $b.Right+1})
 }
 function Get-FoxGrounds($bounds){return ,@($bounds.Bottom,$bounds.Bottom,$bounds.Bottom)}
 function Get-FoxMotionLimits {
@@ -171,7 +172,7 @@ function Update-FoxMotionGround([double]$now,[double]$dt,[double]$cursorX,[doubl
  if($f.Rest){return}
  if($f.Action -eq 'wake' -and $now -ge $f.Until){$f.LastPose=$f.Poses.wake[-1]}
  if($f.Support -and $f.Support.Kind -eq 'window'){
-  $s=$script:foxSupports | Where-Object Handle -eq $f.Support.Handle | Select-Object -First 1
+  $s=$script:foxWorldRuntime.Supports | Where-Object Handle -eq $f.Support.Handle | Select-Object -First 1
   if(-not $s){$f.Route=(Get-FoxLocalSupports | Where-Object Kind -eq 'floor' | Select-Object -First 1);$f.Support=$null;$f.Until=$now}
   elseif([Math]::Abs($s.Ground-$f.Ground) -gt 3 -or $f.X -lt $s.X0 -or $f.X+$script:foxImage.Width -gt $s.X1){$f.Route=$s;$f.Support=$null;$f.Until=$now}
   else{$f.Support=$s}

@@ -24,7 +24,7 @@ function Set-FoxActionPhysics([string]$action,[double]$seconds=0){
  & $script:foxP0Action $action $seconds
 }
 function Get-FoxLandingSupport([double]$x,[double]$foot){
- return $script:foxSupports | Where-Object {$x -ge $_.X0-.1 -and $x+$script:foxImage.Width -le $_.X1+.1 -and $_.Ground -ge $foot-.5} | Sort-Object Ground | Select-Object -First 1
+ return $script:foxWorldRuntime.Supports | Where-Object {$x -ge $_.X0-.1 -and $x+$script:foxImage.Width -le $_.X1+.1 -and $_.Ground -ge $foot-.5} | Sort-Object Ground | Select-Object -First 1
 }
 function Start-FoxFlightV40([double]$vx,[double]$vy,[double]$duration=650){
  $f=$script:fox
@@ -40,7 +40,7 @@ function Start-FoxJump([double]$targetX=[double]::NaN,[double]$ground=[double]::
  $heightLimit=[Math]::Min(35.0,$script:foxImage.Width*.22)
  # Only short local hops. A distant route is rejected, never shortened into an invisible platform.
  if([double]::IsNaN($targetX) -and [double]::IsNaN($ground)){
-  $windows=@($script:foxSupports | Where-Object {$_.Kind -eq 'window' -and [Math]::Abs($_.Ground-$f.Ground) -le $heightLimit -and $_.X0 -le $f.X+$limit -and $_.X1-$script:foxImage.Width -ge $f.X-$limit})
+  $windows=@($script:foxWorldRuntime.Supports | Where-Object {$_.Kind -eq 'window' -and [Math]::Abs($_.Ground-$f.Ground) -le $heightLimit -and $_.X0 -le $f.X+$limit -and $_.X1-$script:foxImage.Width -ge $f.X-$limit})
   if($windows.Count -and $script:desktopContext.Random.NextDouble() -lt .35){
    $destination=$windows[$script:desktopContext.Random.Next($windows.Count)]
    $ground=$destination.Ground;$targetX=[Math]::Max($destination.X0,[Math]::Min($destination.X1-$script:foxImage.Width,$f.X))
@@ -54,7 +54,7 @@ function Start-FoxJump([double]$targetX=[double]::NaN,[double]$ground=[double]::
  $s=Get-FoxLandingSupport $targetX ($f.Y+$foot-1)
  # Upward routes must refer to a real reachable surface; never invent intermediate steps.
  if(-not [double]::IsNaN($ground)){
-  $requested=$script:foxSupports | Where-Object {[Math]::Abs($_.Ground-$ground) -lt 1 -and $targetX -ge $_.X0 -and $targetX+$script:foxImage.Width -le $_.X1} | Select-Object -First 1
+  $requested=$script:foxWorldRuntime.Supports | Where-Object {[Math]::Abs($_.Ground-$ground) -lt 1 -and $targetX -ge $_.X0 -and $targetX+$script:foxImage.Width -le $_.X1} | Select-Object -First 1
   if($requested){$s=$requested}
  }
  if(-not $s){$f.Route=$null;return}
@@ -164,7 +164,7 @@ function Update-FoxMotionPhysics([double]$now,[double]$dt,[double]$cursorX,[doub
  }
  # Validate support even when menus, rest, or click pauses are active.
  $foot=$f.Y+(Get-FoxFoot)
- $support=$script:foxSupports | Where-Object {[Math]::Abs($_.Ground-$foot) -le 1 -and $f.X -ge $_.X0-.1 -and $f.X+$script:foxImage.Width -le $_.X1+.1} | Select-Object -First 1
+ $support=$script:foxWorldRuntime.Supports | Where-Object {[Math]::Abs($_.Ground-$foot) -le 1 -and $f.X -ge $_.X0-.1 -and $f.X+$script:foxImage.Width -le $_.X1+.1} | Select-Object -First 1
  if(-not $support){$rest=$f.Rest;Start-FoxFlightV40 0 0;if($rest){$f.PendingAction=[pscustomobject]@{Action='rest';Seconds=0}};return}
  $f.Support=$support;$f.Ground=$support.Ground;$f.Grounded=$true
  if($script:foxImage.IsMouseCaptured -or $script:foxMenu.IsOpen -or $now -lt $f.PauseUntil -or $script:appearanceWindow){

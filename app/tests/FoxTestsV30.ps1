@@ -111,6 +111,6 @@ function Test-FoxCore {
  Assert-Refinement ($f.Action -eq 'sleep' -and $script:foxZzz.Visibility -eq 'Visible' -and $script:foxImage.RenderTransform.ScaleX -eq -1) 'Rest/mirrored ZZZ regressed.'
  $f.Dragging=$true;End-FoxDrag | Out-Null;Assert-Refinement ($f.Rest -and $f.Action -eq 'sleep') 'Rest drag regressed.';Wake-Fox
  Assert-Refinement ((@($script:foxMenu.Items | ForEach-Object Header) -join ',') -eq 'Rest,Wake up,Change appearance,Revert to v28,Exit') 'Rollback/appearance menus are incorrect.'
- $script:foxSurfaceTest=$null;Reset-FoxTestFloor
+ $script:foxWorldRuntime.SurfaceTest=$null;Reset-FoxTestFloor
  [Console]::WriteLine('PASS: v30 eight-frame lateral walk, rasterized paw support drift <= one logical pixel in six sizes/two headings, literal locked body, opaque pixels, five canonical run coats, original run silhouettes/order, unchanged idle/menu/other poses, Rest and rollback.')
 }

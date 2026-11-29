@@ -36,6 +36,7 @@
 - Organized the original prototype files by type. Moved historical fox versions under `HistoricalVersions` and categorized each version's artifacts.
 - Removed loose old executables and temporary recovery archives from the original prototype folder.
 
+- Grouped Fox support snapshots and the optional surface-test fixture under `foxWorldRuntime`. Preserved initialization resets, the difference between live surface discovery and an injected empty fixture, support ordering, and physics behavior. PowerShell parse, packaged build, `-FoxTest`, and `-SwitchTest` passed; searches found no remaining loose support globals. Architect, Designer, Coder, and Manager reviews accepted the slice.
 ## Open work
 
 - Continue separating controller lifecycles and feature state from shared script scope; preserve fox actions and rendering during migration.
