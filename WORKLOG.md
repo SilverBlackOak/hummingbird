@@ -40,6 +40,9 @@
 - Moved Fox window discovery, support caching, and foot-height geometry into `app/fox/FoxWorld.ps1`. Kept display updates and movement rules in their existing files.
 - PowerShell parse, packaged build, `-FoxTest`, and `-SwitchTest` passed. Architect, Designer, Coder, and Manager accepted this slice.
 
+- Moved Fox display enumeration, screen bounds, and monitor-change handling into `app/fox/FoxWorld.ps1`. Kept coordinate calculations and resize behavior unchanged.
+- PowerShell parse, packaged build, `-FoxTest`, and `-SwitchTest` passed. The four-role review accepted this slice.
+
 ## Open work
 
 - Continue separating controller lifecycles and feature state from shared script scope; preserve fox actions and rendering during migration.

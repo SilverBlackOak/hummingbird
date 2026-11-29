@@ -1,15 +1,4 @@
 ﻿# Fox physics is independent of the hummingbird event engine.
-function Get-FoxDisplays {
- return @(foreach($display in [Windows.Forms.Screen]::AllScreens){$b=$display.WorkingArea;[pscustomobject]@{DeviceName=$display.DeviceName;Bounds=[Windows.Rect]::new($b.Left/$script:dpiScale,$b.Top/$script:dpiScale,$b.Width/$script:dpiScale,$b.Height/$script:dpiScale)}})
-}
-
-function Get-FoxBounds {
- $center=[Windows.Point]::new($script:fox.X+$script:foxImage.Width/2+$left,$script:fox.Y+$script:foxImage.Height/2+$top)
- $closest=$screens | Sort-Object { $b=$_.Bounds;[Math]::Pow([Math]::Max($b.Left-$center.X,[Math]::Max(0.0,$center.X-$b.Right)),2)+[Math]::Pow([Math]::Max($b.Top-$center.Y,[Math]::Max(0.0,$center.Y-$b.Bottom)),2)} | Select-Object -First 1
- $b=$closest.Bounds;return [Windows.Rect]::new($b.Left-$left,$b.Top-$top,$b.Width,$b.Height)
-}
-
-
 function Test-FoxAllowed([double]$x,[double]$y){
  if($script:companionSettings.FlightMode -eq 'Active'){return $true}
  if($script:foxTestActiveRect){return -not $script:foxTestActiveRect.IntersectsWith([Windows.Rect]::new($x,$y,$script:foxImage.Width,$script:foxImage.Height))}
@@ -21,9 +10,6 @@ function Test-FoxAllowed([double]$x,[double]$y){
  $active=$script:foxActiveRect;if(-not $active){return $true}
  return -not $active.IntersectsWith([Windows.Rect]::new($x,$y,$script:foxImage.Width,$script:foxImage.Height))
 }
-
-
-
 
 function Invoke-FoxCommand([string]$command){
  switch($command){
@@ -57,25 +43,6 @@ function Show-FoxAppearance {
   $script:foxTray.Text=$script:companionSettings.PetName.Substring(0,[Math]::Min(40,$script:companionSettings.PetName.Length))+' - Desktop Companions';$owner.Close()
  });$dialog.Add_Closed({$script:appearanceWindow=$null});$dialog.Show();$dialog.Activate() | Out-Null
 }
-
-function Update-FoxWorld {
- $current=@(Get-FoxDisplays);$signature=($current | ForEach-Object{$_.DeviceName+':'+$_.Bounds.ToString()}) -join '|'
- if($signature -eq $script:fox.ScreenSignature){return}
- $oldLeft=$left;$oldTop=$top;$script:screens=$current
- $script:left=($current.Bounds.Left | Measure-Object -Minimum).Minimum;$script:top=($current.Bounds.Top | Measure-Object -Minimum).Minimum
- $right=($current.Bounds.Right | Measure-Object -Maximum).Maximum;$bottom=($current.Bounds.Bottom | Measure-Object -Maximum).Maximum
- $script:foxWindow.Left=$left;$script:foxWindow.Top=$top;$script:foxWindow.Width=$right-$left;$script:foxWindow.Height=$bottom-$top
- $script:foxActiveRect=$null
- $fit=($current | ForEach-Object{[Math]::Min($_.Bounds.Width,$_.Bounds.Height*256/180)} | Measure-Object -Maximum).Maximum
- $width=if($script:companionSettings.BirdStyle -eq 'Retro Pixel'){@(128.0,192.0,256.0)[$script:companionSettings.SizeIndex]}else{@(150.0,210.0,270.0)[$script:companionSettings.SizeIndex]}
- if($script:companionSettings.BirdStyle -eq 'Retro Pixel' -and $fit -ge 64){$fit=[Math]::Floor($fit/64)*64}
- $script:foxImage.Width=[Math]::Min($width,$fit);$script:foxImage.Height=$script:foxImage.Width*180/256
- Set-FoxPosition ($script:fox.X+$oldLeft-$left) ($script:fox.Y+$oldTop-$top);$script:fox.Ground=$script:fox.Y+$script:foxImage.Height*164/180
- $script:fox.Jump=$null;$script:fox.Support=$null;$script:fox.Route=$null;$script:fox.SupportPoll=0
- if($script:fox.Action -notin @('sleep','wake')){Set-FoxAction 'idle' 2};$script:fox.ScreenSignature=$signature
-}
-
-
 
 function New-FoxRuntimeState {
  return [pscustomobject]@{
