@@ -29,12 +29,12 @@ public static class FoxCarryPixelsV46 {
  }
 }
 '@
-$script:foxCarryFrames=@{};$script:foxCarryRetro=@{};$script:foxCarryImage=$null;$script:foxCarryBorn=$null
+$script:foxCarryRuntime=[pscustomobject]@{Frames=@{};Retro=@{};Image=$null;Born=$null}
 function Get-FoxCarryBytes($frame){
  $b=[Windows.Media.Imaging.FormatConvertedBitmap]::new($frame,[Windows.Media.PixelFormats]::Bgra32,$null,0);$p=New-Object byte[] ($b.PixelWidth*$b.PixelHeight*4);$b.CopyPixels($p,$b.PixelWidth*4,0);return ,$p
 }
 function Get-FoxCarryFrames([string]$color){
- if(-not $script:foxCarryFrames.ContainsKey('Silver')){
+ if(-not $script:foxCarryRuntime.Frames.ContainsKey('Silver')){
   $image=[Windows.Media.Imaging.BitmapImage]::new([Uri](Join-Path $script:root 'assets/fox-scruff-reference-v46.png'))
   $b=[Windows.Media.Imaging.FormatConvertedBitmap]::new($image,[Windows.Media.PixelFormats]::Bgra32,$null,0);$p=New-Object byte[] ($b.PixelWidth*$b.PixelHeight*4);$b.CopyPixels($p,$b.PixelWidth*4,0)
   $p=[FoxCarryPixelsV46]::Clear($p,$b.PixelWidth,$b.PixelHeight)
@@ -44,7 +44,7 @@ function Get-FoxCarryFrames([string]$color){
   $masterEye=[FoxCycleV16]::Eyes($master,256,$bounds);$eye=[FoxCycleV16]::Eyes($p,$b.PixelWidth,$cells[0])
   # One scale calibrated to the approved head. Do not resize each pose independently.
   $scale=($masterEye[1]-$bounds[1])/($eye[1]-$cells[0][1])
-  $script:foxCarryFrames.Silver=@(foreach($cell in $cells){
+  $script:foxCarryRuntime.Frames.Silver=@(foreach($cell in $cells){
    $w=$cell[2]-$cell[0]+1;$h=$cell[3]-$cell[1]+1;$pixels=[FoxPixels]::Crop($p,$b.PixelWidth,$cell,'Silver');[PetPixels]::KeepSpriteComponent($pixels,$w,$h)
    $source=[Windows.Media.Imaging.BitmapSource]::Create($w,$h,96,96,[Windows.Media.PixelFormats]::Bgra32,$null,$pixels,$w*4)
    $e=[FoxCycleV16]::Eyes($p,$b.PixelWidth,$cell);$x=$masterEye[0]-($e[0]-$cell[0])*$scale;$y=$masterEye[1]-($e[1]-$cell[1])*$scale
@@ -55,36 +55,36 @@ function Get-FoxCarryFrames([string]$color){
    $frame=[Windows.Media.Imaging.BitmapSource]::Create(256,256,96,96,[Windows.Media.PixelFormats]::Bgra32,$null,$q,1024);$frame.Freeze();$frame
   })
  }
- if(-not $script:foxCarryFrames.ContainsKey($color)){
-  $script:foxCarryFrames[$color]=@(foreach($frame in $script:foxCarryFrames.Silver){
+ if(-not $script:foxCarryRuntime.Frames.ContainsKey($color)){
+  $script:foxCarryRuntime.Frames[$color]=@(foreach($frame in $script:foxCarryRuntime.Frames.Silver){
    $q=[FoxCoatV22]::Map((Get-FoxCarryBytes $frame),$color);$f=[Windows.Media.Imaging.BitmapSource]::Create(256,256,96,96,[Windows.Media.PixelFormats]::Bgra32,$null,$q,1024);$f.Freeze();$f
   })
- };return $script:foxCarryFrames[$color]
+ };return $script:foxCarryRuntime.Frames[$color]
 }
 function Hide-FoxCarry {
- if($script:foxCarryImage){$script:foxCarryImage.Visibility='Collapsed'}
+ if($script:foxCarryRuntime.Image){$script:foxCarryRuntime.Image.Visibility='Collapsed'}
  if($script:foxImage){$script:foxImage.Opacity=1}
- $script:foxCarryBorn=$null
+ $script:foxCarryRuntime.Born=$null
 }
 $script:foxV46Pose=${function:Update-FoxPosePhysics}
 function Update-FoxPoseCarry([double]$now){
  & $script:foxV46Pose $now
  if(-not $script:fox.Dragging -or -not $script:foxImage.IsMouseCaptured){Hide-FoxCarry;return}
- if(-not $script:foxCarryImage){
-  $script:foxCarryImage=[Windows.Controls.Image]::new();$script:foxCarryImage.IsHitTestVisible=$false;$script:foxCarryImage.Stretch='Uniform'
-  [Windows.Media.RenderOptions]::SetBitmapScalingMode($script:foxCarryImage,'NearestNeighbor');$script:foxCanvas.Children.Add($script:foxCarryImage)|Out-Null
+ if(-not $script:foxCarryRuntime.Image){
+  $script:foxCarryRuntime.Image=[Windows.Controls.Image]::new();$script:foxCarryRuntime.Image.IsHitTestVisible=$false;$script:foxCarryRuntime.Image.Stretch='Uniform'
+  [Windows.Media.RenderOptions]::SetBitmapScalingMode($script:foxCarryRuntime.Image,'NearestNeighbor');$script:foxCanvas.Children.Add($script:foxCarryRuntime.Image)|Out-Null
  }
- if($null -eq $script:foxCarryBorn){$script:foxCarryBorn=$now}
- $frames=Get-FoxCarryFrames $script:companionSettings.Palette;$i=[int][Math]::Floor(($now-$script:foxCarryBorn)/110)%$frames.Count;$frame=$frames[$i]
+ if($null -eq $script:foxCarryRuntime.Born){$script:foxCarryRuntime.Born=$now}
+ $frames=Get-FoxCarryFrames $script:companionSettings.Palette;$i=[int][Math]::Floor(($now-$script:foxCarryRuntime.Born)/110)%$frames.Count;$frame=$frames[$i]
  if($script:companionSettings.BirdStyle -eq 'Retro Pixel'){
   $key=$script:companionSettings.Palette+'-'+$i
-  if(-not $script:foxCarryRetro.ContainsKey($key)){$q=[FoxCarryPixelsV46]::Retro((Get-FoxCarryBytes $frame));$r=[Windows.Media.Imaging.BitmapSource]::Create(64,64,96,96,[Windows.Media.PixelFormats]::Bgra32,$null,$q,256);$r.Freeze();$script:foxCarryRetro[$key]=$r}
-  $frame=$script:foxCarryRetro[$key]
+  if(-not $script:foxCarryRuntime.Retro.ContainsKey($key)){$q=[FoxCarryPixelsV46]::Retro((Get-FoxCarryBytes $frame));$r=[Windows.Media.Imaging.BitmapSource]::Create(64,64,96,96,[Windows.Media.PixelFormats]::Bgra32,$null,$q,256);$r.Freeze();$script:foxCarryRuntime.Retro[$key]=$r}
+  $frame=$script:foxCarryRuntime.Retro[$key]
  }
- $script:foxCarryImage.Source=$frame;$script:foxCarryImage.Width=$script:foxImage.Width;$script:foxCarryImage.Height=$script:foxImage.Width
- $script:foxCarryImage.RenderTransformOrigin=[Windows.Point]::new(.5,.5);$script:foxCarryImage.RenderTransform=[Windows.Media.ScaleTransform]::new($script:fox.Facing,1)
- [Windows.Controls.Canvas]::SetLeft($script:foxCarryImage,$script:fox.X);[Windows.Controls.Canvas]::SetTop($script:foxCarryImage,$script:fox.Y)
- $script:foxCarryImage.Visibility='Visible';$script:foxImage.Opacity=0;$script:foxZzz.Visibility='Collapsed'
+ $script:foxCarryRuntime.Image.Source=$frame;$script:foxCarryRuntime.Image.Width=$script:foxImage.Width;$script:foxCarryRuntime.Image.Height=$script:foxImage.Width
+ $script:foxCarryRuntime.Image.RenderTransformOrigin=[Windows.Point]::new(.5,.5);$script:foxCarryRuntime.Image.RenderTransform=[Windows.Media.ScaleTransform]::new($script:fox.Facing,1)
+ [Windows.Controls.Canvas]::SetLeft($script:foxCarryRuntime.Image,$script:fox.X);[Windows.Controls.Canvas]::SetTop($script:foxCarryRuntime.Image,$script:fox.Y)
+ $script:foxCarryRuntime.Image.Visibility='Visible';$script:foxImage.Opacity=0;$script:foxZzz.Visibility='Collapsed'
 }
 $script:foxV46Move=${function:Move-FoxDragPhysics}
 function Move-FoxDrag($point){& $script:foxV46Move $point;if($script:fox.Dragging){Update-FoxPose $script:desktopContext.Clock.Elapsed.TotalMilliseconds}}

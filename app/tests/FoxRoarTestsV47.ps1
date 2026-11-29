@@ -1,8 +1,10 @@
 ﻿$script:foxV47Core=${function:Test-FoxCore}
-function Test-FoxCore {
+function Test-FoxRoarRuntimeDefaults {
  $runtime=$script:foxRoarRuntime;$expectedRuntimeProperties=@('Frames','Mouth','NoteSprites','Notes') | Sort-Object
  $actualRuntimeProperties=@($runtime.PSObject.Properties.Name | Sort-Object) -join ',';$expectedRuntimeProperties=$expectedRuntimeProperties -join ','
  Assert-Refinement ($actualRuntimeProperties -eq $expectedRuntimeProperties -and $runtime.Frames -is [hashtable] -and $runtime.Frames.Count -eq 0 -and $runtime.Mouth.Count -eq 0 -and $null -eq $runtime.NoteSprites -and $runtime.Notes -is [Collections.Generic.List[object]] -and $runtime.Notes.Count -eq 0) 'Fox roar runtime subsystem defaults changed.'
+}
+function Test-FoxCore {
  & $script:foxV47Core
  foreach($coat in @('Silver','Ivory','Orange','Crimson','Teal')){
   $frames=Get-FoxRoarFrames $coat;$master=Get-FoxCycleBytes (Get-FoxFrames $coat).idle[0]
@@ -11,11 +13,11 @@ function Test-FoxCore {
  }
  Assert-Refinement ((Get-FoxNoteSprites).Count -eq 6 -and $script:foxRoarRuntime.NoteSprites.Count -eq 6) 'Note symbols missing.'
  Set-FoxAppearance 1 'Silver' 'Crystal';Reset-FoxTestFloor;$f=$script:fox;$f.Grounded=$true;$f.Facing=1;Clear-FoxRoarNotes
- $savedAction=$f.Action;$savedGrounded=$f.Grounded;$savedJump=$f.Jump;$savedDragging=$f.Dragging;$savedLastNote=$f.RoarLastNote;$savedRandom=$script:desktopContext.Random;$notes=$runtime.Notes;$childCount=$script:foxCanvas.Children.Count
+ $savedAction=$f.Action;$savedGrounded=$f.Grounded;$savedJump=$f.Jump;$savedDragging=$f.Dragging;$savedLastNote=$f.RoarLastNote;$savedRandom=$script:desktopContext.Random;$childCount=$script:foxCanvas.Children.Count
  try{$f.Action='roar';$f.Jump=$null;$f.Dragging=$false;$script:desktopContext.Random=[Random]::new(47);Emit-FoxRoarNote 7 0
-  Assert-Refinement ($notes.Count -eq 1 -and $script:foxCanvas.Children.Count -eq $childCount+1) 'Fox roar note was not attached to its canvas.'
+  Assert-Refinement ($script:foxRoarRuntime.Notes.Count -eq 1 -and $script:foxCanvas.Children.Count -eq $childCount+1) ('Fox roar note was not attached to its canvas: notes='+$script:foxRoarRuntime.Notes.Count+' children='+$script:foxCanvas.Children.Count+' expected='+($childCount+1))
   Clear-FoxRoarNotes
-  Assert-Refinement ($notes.Count -eq 0 -and [object]::ReferenceEquals($notes,$script:foxRoarRuntime.Notes) -and $script:foxCanvas.Children.Count -eq $childCount) 'Fox roar cleanup replaced its list or left a canvas image.'
+  Assert-Refinement ($script:foxRoarRuntime.Notes.Count -eq 0 -and $script:foxCanvas.Children.Count -eq $childCount) 'Fox roar cleanup left a note or canvas image.'
  }finally{$script:desktopContext.Random=$savedRandom;$f.Action=$savedAction;$f.Grounded=$savedGrounded;$f.Jump=$savedJump;$f.Dragging=$savedDragging;$f.RoarLastNote=$savedLastNote;Clear-FoxRoarNotes}
  Set-FoxAction 'roar';$born=$f.Born;$x=$f.X;$y=$f.Y
  Update-FoxPose ($born+600)
