@@ -1,6 +1,23 @@
 ﻿$script:foxV48Core=${function:Test-FoxCore}
 function Test-FoxCore {
  & $script:foxV48Core
+ $expected=@(foreach($roll in 0..99){
+  if($roll -lt 36){'idle-long'}
+  elseif($roll -lt 48){'roar'}
+  elseif($roll -lt 67){'run'}
+  elseif($roll -lt 80){'jump'}
+  elseif($roll -lt 87){'idle-short'}
+  elseif($roll -lt 93){'sleep'}
+  else{'idle-short'}
+ })
+ foreach($roll in 0..99){Assert-Refinement ((Get-FoxBehaviorChoice $roll) -eq $expected[$roll]) ('Fox behavior choice changed at roll '+$roll)}
+ Assert-Refinement ((@($expected | Where-Object {$_ -eq 'idle-long'}).Count) -eq 36) 'Long-idle choice weight changed.'
+ Assert-Refinement ((@($expected | Where-Object {$_ -eq 'roar'}).Count) -eq 12) 'Roar choice weight changed.'
+ Assert-Refinement ((@($expected | Where-Object {$_ -eq 'run'}).Count) -eq 19) 'Run choice weight changed.'
+ Assert-Refinement ((@($expected | Where-Object {$_ -eq 'jump'}).Count) -eq 13) 'Jump choice weight changed.'
+ Assert-Refinement ((@($expected | Where-Object {$_ -eq 'idle-short'}).Count) -eq 14) 'Short-idle choice weight changed.'
+ Assert-Refinement ((@($expected | Where-Object {$_ -eq 'sleep'}).Count) -eq 6) 'Sleep choice weight changed.'
+ foreach($invalid in @(-1,100)){try{Get-FoxBehaviorChoice $invalid;throw 'Invalid fox behavior roll was accepted.'}catch{if($_.Exception.Message -eq 'Invalid fox behavior roll was accepted.'){throw}}}
  foreach($coat in @('Silver','Ivory','Orange','Crimson','Teal')){
   Set-FoxAppearance 1 $coat 'Crystal';Reset-FoxTestFloor;$f=$script:fox;$f.Grounded=$true;$f.Facing=1;Clear-FoxRoarNotes
   Set-FoxAction 'roar';$born=$f.Born;$x=$f.X;$y=$f.Y

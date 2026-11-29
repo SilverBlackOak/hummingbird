@@ -90,16 +90,6 @@ function Update-FoxMotion([double]$now,[double]$dt,[double]$cursorX,[double]$cur
  }
  & $script:foxV48Motion $now $dt $cursorX $cursorY
 }
-function Choose-FoxActivity {
- $roll=$script:random.Next(100);$now=$script:animationClock.Elapsed.TotalMilliseconds
- if($roll -lt 36){Set-FoxAction 'idle' (2+$script:random.Next(4))}
- elseif($roll -lt 48){if($now -ge $script:fox.NextRoar){Set-FoxAction 'roar'}else{Set-FoxAction 'idle' 2}}
- elseif($roll -lt 67){Set-FoxAction 'run' (3+$script:random.Next(4))}
- elseif($roll -lt 80){Start-FoxJump}
- elseif($roll -lt 87){Set-FoxAction 'idle' 2}
- elseif($roll -lt 93){Set-FoxAction 'sleep' 12}
- else{Set-FoxAction 'idle' 2}
-}
 $script:foxV47Pose=${function:Update-FoxPoseCarry}
 function Update-FoxPose([double]$now){
  & $script:foxV47Pose $now

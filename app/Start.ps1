@@ -38,6 +38,7 @@ $script:root = $PSScriptRoot
 . (Join-Path $script:root 'fox/FoxNoWalkV45.ps1')
 . (Join-Path $script:root 'fox/FoxCarryV46.ps1')
 . (Join-Path $script:root 'fox/FoxRoarV47.ps1')
+. (Join-Path $script:root 'fox/FoxBehaviorPolicy.ps1')
 if ($FoxTest) {
     . (Join-Path $script:root 'tests/FoxTestsV22.ps1')
     . (Join-Path $script:root 'tests/FoxTestsV30.ps1')
