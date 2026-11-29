@@ -56,7 +56,7 @@ function Begin-ItemDrag($metadata,[Windows.Point]$point){
   if($script:itemDrag){End-ItemDrag}
   $element=$metadata.Element
   if($metadata.Kind -eq 'Fish' -and $script:bath -and -not $script:bath.PSObject.Properties['AnimationBorn']){$script:bath | Add-Member NoteProperty AnimationBorn $script:bath.Born}
-  $script:itemDrag=[pscustomobject]@{Actor=$metadata.Actor;Kind=$metadata.Kind;Element=$element;OffsetX=$point.X-[Windows.Controls.Canvas]::GetLeft($element);OffsetY=$point.Y-[Windows.Controls.Canvas]::GetTop($element);LastClock=$script:animationClock.ElapsedMilliseconds;Z=[Windows.Controls.Panel]::GetZIndex($element)}
+  $script:itemDrag=[pscustomobject]@{Actor=$metadata.Actor;Kind=$metadata.Kind;Element=$element;OffsetX=$point.X-[Windows.Controls.Canvas]::GetLeft($element);OffsetY=$point.Y-[Windows.Controls.Canvas]::GetTop($element);LastClock=$script:desktopContext.Clock.ElapsedMilliseconds;Z=[Windows.Controls.Panel]::GetZIndex($element)}
   if(-not $element.CaptureMouse()){$script:itemDrag=$null;return $false}
   [Windows.Controls.Panel]::SetZIndex($element,30);$element.Cursor=[Windows.Input.Cursors]::SizeAll
   return $true
@@ -80,7 +80,7 @@ function Update-ItemDragging([long]$elapsed){
 }
 function End-ItemDrag([bool]$commit=$true){
   $drag=$script:itemDrag;if(-not $drag){return}
-  $releaseClock=$script:animationClock.ElapsedMilliseconds
+  $releaseClock=$script:desktopContext.Clock.ElapsedMilliseconds
   Update-ItemDragClockOnRelease $drag $releaseClock
   if($commit){
     $bounds=Get-ItemPointerBounds $drag.Element;$safe=Get-ScreenPoint $bounds.X $bounds.Y $bounds.Width $bounds.Height
@@ -128,7 +128,7 @@ function New-ItemDragTestActor([string]$kind){
   Reset-ItemDragTestScene
   switch($kind){
     'Bumblebee' {Give-Flower 'Red rose';Start-FlowerBee 'gift' 0 0 0 | Out-Null;$actor=$script:flowerBee}
-    'Fish' {Begin-Bath;$script:bath.Stage='splash';$script:bath.Born=$script:animationClock.ElapsedMilliseconds;$script:bath.FishLimit=1;$script:bath.ScareAllowed=$false;Start-WaterfallFishJump $script:animationClock.ElapsedMilliseconds | Out-Null;$actor=$script:jumpingFish[0]}
+    'Fish' {Begin-Bath;$script:bath.Stage='splash';$script:bath.Born=$script:desktopContext.Clock.ElapsedMilliseconds;$script:bath.FishLimit=1;$script:bath.ScareAllowed=$false;Start-WaterfallFishJump $script:desktopContext.Clock.ElapsedMilliseconds | Out-Null;$actor=$script:jumpingFish[0]}
     'Flies' {Start-FlyFeeding;$actor=$script:foodItems[0]}
     {$_ -in @('Fruit','Berries')} {Drop-Thing $kind;$actor=$script:foodItems[0]}
     default {Start-NaturePlay $kind;$actor=$script:playSprites[0]}
@@ -156,7 +156,7 @@ function Test-ItemDragging {
     Move-ItemDrag ([Windows.Point]::new(-100000,100000));$bounds=Get-ItemPointerBounds $element
     Assert-Refinement (Test-ScreenCoverage $bounds.X $bounds.Y $bounds.Width $bounds.Height) ('Dragged item escaped displays: '+$kind)
     Move-ItemDrag ([Windows.Point]::new(340,300));$dropX=[Windows.Controls.Canvas]::GetLeft($element);$dropY=[Windows.Controls.Canvas]::GetTop($element)
-    $dropClock=$script:animationClock.ElapsedMilliseconds;Update-ItemDragging $dropClock
+    $dropClock=$script:desktopContext.Clock.ElapsedMilliseconds;Update-ItemDragging $dropClock
     $dropT=if($kind -eq 'Fish'){($dropClock-$actor.Born)/1800.0}else{0}
     Assert-Refinement (Raise-ItemDragButton $element $false) ('Missing routed release handler: '+$kind)
     Assert-Refinement (-not $script:itemDrag -and -not $element.IsMouseCaptured) ('Capture leaked: '+$kind)
@@ -166,12 +166,12 @@ function Test-ItemDragging {
     Assert-Refinement (Begin-ItemDrag $element.Tag ([Windows.Point]::new($dropX,$dropY))) 'Recapture failed.'
     $element.ReleaseMouseCapture();Assert-Refinement (-not $script:itemDrag) 'Lost capture leaked a drag.'
     Begin-ItemDrag $element.Tag ([Windows.Point]::new($dropX,$dropY)) | Out-Null
-    $canvas.Children.Remove($element);Update-ItemDragging $script:animationClock.ElapsedMilliseconds
+    $canvas.Children.Remove($element);Update-ItemDragging $script:desktopContext.Clock.ElapsedMilliseconds
     Assert-Refinement (-not $script:itemDrag -and -not $element.IsMouseCaptured) 'Removal leaked a drag.'
   }
   $actor=New-ItemDragTestActor 'Leaves';Begin-ItemDrag $actor.Element.Tag ([Windows.Point]::new($actor.X,$actor.Y)) | Out-Null
-  $born=$actor.Born;$script:itemDrag.LastClock-=23000;Update-ItemDragging $script:animationClock.ElapsedMilliseconds
-  Update-CompanionInteractions .015 $script:animationClock.ElapsedMilliseconds 0 0
+  $born=$actor.Born;$script:itemDrag.LastClock-=23000;Update-ItemDragging $script:desktopContext.Clock.ElapsedMilliseconds
+  Update-CompanionInteractions .015 $script:desktopContext.Clock.ElapsedMilliseconds 0 0
   Assert-Refinement ($script:playSprites.Contains($actor) -and $actor.Born -ge $born+23000) 'Held leaf expired.'
   Start-Rest;Assert-Refinement ($script:restMode -and -not $script:itemDrag) 'Rest did not cancel item capture.'
   Reset-ItemDragTestScene
@@ -205,14 +205,14 @@ function Begin-ItemDragLiveScenario {
   # Capture can generate native MouseMove. Use the actual pointer, not an unrelated synthetic point.
   $pointer=[Windows.Input.Mouse]::GetPosition($canvas);$script:itemDrag.OffsetX=$pointer.X-330;$script:itemDrag.OffsetY=$pointer.Y-290
   Move-ItemDrag $pointer;$script:itemLiveX=[Windows.Controls.Canvas]::GetLeft($actor.Element);$script:itemLiveY=[Windows.Controls.Canvas]::GetTop($actor.Element)
-  $script:itemLiveBorn=$script:animationClock.ElapsedMilliseconds;$script:itemLiveSource=$actor.Element.Source;$script:itemLiveAnimated=$false;$script:itemLiveReleased=$false
+  $script:itemLiveBorn=$script:desktopContext.Clock.ElapsedMilliseconds;$script:itemLiveSource=$actor.Element.Source;$script:itemLiveAnimated=$false;$script:itemLiveReleased=$false
   $script:itemLiveStage=if($kind -eq 'Bumblebee'){$actor.Stage}else{''}
 }
 function Start-ItemDragLiveTest {
   $script:itemLiveIndex=0;Begin-ItemDragLiveScenario
   $script:itemLiveTimer=[Windows.Threading.DispatcherTimer]::new();$script:itemLiveTimer.Interval=[timespan]::FromMilliseconds(75)
   $script:itemLiveTimer.Add_Tick({param($sender,$eventArgs)
-    $actor=$script:itemLiveActor;$elapsed=$script:animationClock.ElapsedMilliseconds;$age=$elapsed-$script:itemLiveBorn;$kind=$actor.Element.Tag.Kind
+    $actor=$script:itemLiveActor;$elapsed=$script:desktopContext.Clock.ElapsedMilliseconds;$age=$elapsed-$script:itemLiveBorn;$kind=$actor.Element.Tag.Kind
     if(-not $script:itemLiveReleased){
       Assert-Refinement (([OverlayNative]::GetWindowLong($script:handle,-20) -band 0x20) -eq 0) 'Native overlay became click-through during capture.'
       Assert-Refinement ((Test-ItemHeld $actor.Element) -and (Test-DraggableAlive $actor)) ('Held item disappeared: '+$kind)

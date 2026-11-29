@@ -1,6 +1,6 @@
 ﻿$script:paletteFrames = @{}
 @('Ruby-throated',"Anna's",'Rufous','Violet-crowned','Black-chinned') | ForEach-Object { $script:paletteFrames[$_] = Get-BirdFrames $_ }
-$script:animationClock = [Diagnostics.Stopwatch]::StartNew()
+$script:desktopContext.Clock = [Diagnostics.Stopwatch]::StartNew()
 $setup=New-AnimalMenu $true 'Pip' $(if($SmokeTest){$TestSize}else{0}) 'Ruby-throated' 'Active' 'Crystal'
 if($FoxTest){Set-MenuAnimal $setup.Tag 'Fox'}
 if($ResumeCompanion){

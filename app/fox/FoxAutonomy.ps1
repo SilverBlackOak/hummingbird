@@ -27,7 +27,7 @@ function Initialize-FoxAutonomyGround {
  $properties=@{Stride=0.0;TravelSpeed=0.0;Speed=90.0;Velocity=0.0;LastPose=$null;NextSpeed=0.0;NextCursor=20000.0;CursorVisit=$null;Support=$null;Route=$null;Moving=$false;LastMotion=0.0;SupportPoll=0.0;WakeFrom=0}
  foreach($key in $properties.Keys){$script:fox | Add-Member NoteProperty $key $properties[$key] -Force}
  $script:foxSupports=@();$script:foxSurfaceTest=$null
- $script:fox.NextCursor=20000+$script:random.Next(15000)
+ $script:fox.NextCursor=20000+$script:desktopContext.Random.Next(15000)
 }
 function Get-FoxFoot {return $script:foxImage.Height*164/180}
 function Set-FoxPosition([double]$x,[double]$y){
@@ -37,7 +37,7 @@ function Set-FoxPosition([double]$x,[double]$y){
 }
 function New-FoxSupport([double]$x0,[double]$x1,[double]$ground,[string]$kind,[long]$handle=0){return [pscustomobject]@{X0=$x0;X1=$x1;Ground=$ground;Kind=$kind;Handle=$handle}}
 function Update-FoxSupports([bool]$force=$false){
- $now=$script:animationClock.Elapsed.TotalMilliseconds
+ $now=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
  if(-not $force -and $now -lt $script:fox.SupportPoll){return};$script:fox.SupportPoll=$now+1000
  $editor=if($script:appearanceWindow){[Windows.Interop.WindowInteropHelper]::new($script:appearanceWindow).Handle.ToInt64()}else{0L}
  $surfaces=if($null -ne $script:foxSurfaceTest){$script:foxSurfaceTest}else{[FoxWindows]::Read($script:foxHandle.ToInt64(),$editor)}
@@ -61,10 +61,10 @@ function Get-FoxMotionLimits {
 function Set-FoxActionGround([string]$action,[double]$seconds=0){
  if($action -eq 'tail'){$action='idle';$seconds=2}
  $f=$script:fox;$previousAction=$f.Action;$velocity=$f.TravelSpeed
- $f.Action=$action;$f.Born=$script:animationClock.Elapsed.TotalMilliseconds;$f.Until=$f.Born+$seconds*1000;$f.Moving=$false;$f.TravelSpeed=0
+ $f.Action=$action;$f.Born=$script:desktopContext.Clock.Elapsed.TotalMilliseconds;$f.Until=$f.Born+$seconds*1000;$f.Moving=$false;$f.TravelSpeed=0
  $f.Velocity=if($previousAction -in @('walk','run','chase') -and $action -in @('walk','run','chase')){$velocity}else{0.0}
  if($action -in @('walk','run','chase')){
-  $limits=Get-FoxMotionLimits;$f.TargetX=$limits[0]+$script:random.NextDouble()*[Math]::Max(0.0,$limits[1]-$limits[0])
+  $limits=Get-FoxMotionLimits;$f.TargetX=$limits[0]+$script:desktopContext.Random.NextDouble()*[Math]::Max(0.0,$limits[1]-$limits[0])
   # Cute-natural baseline: a relaxed walk at 54 px/s and a lope at 150 px/s.
   # Keep speed stable so paw timing does not change halfway through a stride.
   $f.Speed=if($action -eq 'walk'){54.0}else{150.0};$f.NextSpeed=$f.Until+1
@@ -78,14 +78,14 @@ function Start-FoxSettleGround {
  $f=$script:fox
  if($f.Action -notin @('walk','run','chase')){Set-FoxAction 'idle' 1;return}
  # Six short frames bring the gait back to the shared four-paw stand.
- $f.Action='settle';$f.Born=$script:animationClock.Elapsed.TotalMilliseconds;$f.Until=$f.Born+480;$f.Moving=$false;$f.TravelSpeed=0;$f.Velocity=0
+ $f.Action='settle';$f.Born=$script:desktopContext.Clock.Elapsed.TotalMilliseconds;$f.Until=$f.Born+480;$f.Moving=$false;$f.TravelSpeed=0;$f.Velocity=0
 }
 
 function Start-FoxCursorVisit([double]$cursorX,[double]$cursorY){
  $f=$script:fox;if($f.Rest -or $f.Action -eq 'sleep'){return}
  # Same live pointer centering, arrival threshold and twenty-second cooldown as the bird.
  $safe=Get-ScreenPoint ($cursorX-$script:foxImage.Width/2) ($cursorY-(Get-FoxFoot)) $script:foxImage.Width (Get-FoxFoot)
- $f.CursorVisit=[pscustomobject]@{X=$safe[0];Y=$safe[1];Born=$script:animationClock.Elapsed.TotalMilliseconds}
+ $f.CursorVisit=[pscustomobject]@{X=$safe[0];Y=$safe[1];Born=$script:desktopContext.Clock.Elapsed.TotalMilliseconds}
  Set-FoxAction 'chase' 8
  $near=Get-FoxLocalSupports | Sort-Object { [Math]::Abs($_.Ground-$cursorY)+[Math]::Max(0.0,$_.X0-$cursorX)+[Math]::Max(0.0,$cursorX-$_.X1) } | Select-Object -First 1
  if($near -and [Math]::Abs($near.Ground-$f.Ground) -gt 3){$f.Route=$near;Start-FoxJump ([Math]::Max($near.X0,[Math]::Min($near.X1-$script:foxImage.Width,$safe[0]))) $near.Ground}
@@ -179,7 +179,7 @@ function Update-FoxMotionGround([double]$now,[double]$dt,[double]$cursorX,[doubl
   else{$f.Support=$s}
  }
  if($f.Route -and $now -ge $f.Until){Start-FoxJump ([Math]::Max($f.Route.X0,[Math]::Min($f.Route.X1-$script:foxImage.Width,$f.X))) $f.Route.Ground;return}
- if($now -ge $f.NextCursor -and -not $f.CursorVisit -and $f.Action -notin @('wake','tail')){Start-FoxCursorVisit $cursorX $cursorY;$f.NextCursor=$now+20000+$script:random.Next(15000);if($f.Action -eq 'jump'){return}}
+ if($now -ge $f.NextCursor -and -not $f.CursorVisit -and $f.Action -notin @('wake','tail')){Start-FoxCursorVisit $cursorX $cursorY;$f.NextCursor=$now+20000+$script:desktopContext.Random.Next(15000);if($f.Action -eq 'jump'){return}}
  if($now -ge $f.Until){$f.CursorVisit=$null;Choose-FoxActivity;return}
  if($f.Action -in @('walk','run','chase')){
   $limits=Get-FoxMotionLimits

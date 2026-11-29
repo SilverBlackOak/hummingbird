@@ -60,9 +60,9 @@ function Give-Flower([string]$name) {
   $frames=$script:flowerChoices[$name]
   $height=switch($name) { 'Lavender' { 315.0 } 'Pink roses' { 280.0 } default { 150.0 } }
   $width=if ($name -eq 'Lavender') { 225.0 } else { [Math]::Min(245.0,$height*$frames[0].PixelWidth/$frames[0].PixelHeight) }
-  $display=$screens[$script:random.Next($screens.Count)].Bounds
-  $x=$display.Left-$left+$script:random.NextDouble()*[Math]::Max(0,$display.Width-$width)
-  $y=$display.Top-$top+$script:random.NextDouble()*[Math]::Max(0,$display.Height-$height)
+  $display=$screens[$script:desktopContext.Random.Next($screens.Count)].Bounds
+  $x=$display.Left-$left+$script:desktopContext.Random.NextDouble()*[Math]::Max(0,$display.Width-$width)
+  $y=$display.Top-$top+$script:desktopContext.Random.NextDouble()*[Math]::Max(0,$display.Height-$height)
   $safe=Get-SafeFlightTarget ($x-$bird.Width*.35) ($y-$bird.Height*.3)
   $flowerPoint=Get-ScreenPoint ($safe[0]+$bird.Width*.35) ($safe[1]+$bird.Height*.3) $width $height
   $element=New-PetImage $frames[0] $width $height
@@ -74,17 +74,17 @@ function Give-Flower([string]$name) {
 }
 
 function New-EdgeFlight([double]$size,[int]$edge=-1) {
-  $b=$screens[$script:random.Next($screens.Count)].Bounds
+  $b=$screens[$script:desktopContext.Random.Next($screens.Count)].Bounds
   $x0=$b.Left-$left; $y0=$b.Top-$top
-  $x=$x0+$script:random.NextDouble()*[Math]::Max(1,$b.Width-$size); $y=$y0+$script:random.NextDouble()*[Math]::Max(1,$b.Height-$size)
-  if ($edge -lt 0) { $edge=$script:random.Next(4) }
-  $angle=switch($edge) { 0 { $x=$x0-$size; ($script:random.NextDouble()-.5)*.7 } 1 { $x=$x0+$b.Width; [Math]::PI+($script:random.NextDouble()-.5)*.7 } 2 { $y=$y0-$size; [Math]::PI/2+($script:random.NextDouble()-.5)*.7 } 3 { $y=$y0+$b.Height; -[Math]::PI/2+($script:random.NextDouble()-.5)*.7 } }
+  $x=$x0+$script:desktopContext.Random.NextDouble()*[Math]::Max(1,$b.Width-$size); $y=$y0+$script:desktopContext.Random.NextDouble()*[Math]::Max(1,$b.Height-$size)
+  if ($edge -lt 0) { $edge=$script:desktopContext.Random.Next(4) }
+  $angle=switch($edge) { 0 { $x=$x0-$size; ($script:desktopContext.Random.NextDouble()-.5)*.7 } 1 { $x=$x0+$b.Width; [Math]::PI+($script:desktopContext.Random.NextDouble()-.5)*.7 } 2 { $y=$y0-$size; [Math]::PI/2+($script:desktopContext.Random.NextDouble()-.5)*.7 } 3 { $y=$y0+$b.Height; -[Math]::PI/2+($script:desktopContext.Random.NextDouble()-.5)*.7 } }
   return [pscustomobject]@{ X=$x; Y=$y; VX=85.0*[Math]::Cos($angle); VY=85.0*[Math]::Sin($angle); Edge=$edge; Bounds=[System.Windows.Rect]::new($x0,$y0,$b.Width,$b.Height) }
 }
 
 function Start-FlyFeeding {
   foreach ($old in @($script:foodItems.ToArray() | Where-Object Kind -eq 'Flies')) { Cancel-ItemDragFor $old.Element; $canvas.Children.Remove($old.Element); $script:foodItems.Remove($old) | Out-Null }
-  $elapsed=$script:animationClock.ElapsedMilliseconds
+  $elapsed=$script:desktopContext.Clock.ElapsedMilliseconds
   for($i=0;$i -lt 6;$i++) {
     $frames=$script:flyDesigns[$i%3]; $spawn=New-EdgeFlight 42
     $image=New-PetImage $frames[0] 42 42; $image.RenderTransformOrigin=[System.Windows.Point]::new(.5,.5); $image.RenderTransform=[System.Windows.Media.RotateTransform]::new(0)

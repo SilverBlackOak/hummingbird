@@ -52,7 +52,7 @@ function Test-MenuPause { return (Get-Date) -lt $script:menuPauseUntil -or $menu
 
 function Begin-NectarVisit {
   Set-Position $bird $script:birdRuntime.TargetX $script:birdRuntime.TargetY
-  $script:nectarBorn=$script:animationClock.ElapsedMilliseconds
+  $script:nectarBorn=$script:desktopContext.Clock.ElapsedMilliseconds
   $script:nectarMirror=$script:nectarApproachMirror
   $script:cursorVisit=$null
   Show-State 'drinking' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue

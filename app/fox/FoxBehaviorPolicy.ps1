@@ -11,11 +11,11 @@ function Get-FoxBehaviorChoice([int]$roll) {
 }
 
 function Choose-FoxActivity {
- $choice=Get-FoxBehaviorChoice ($script:random.Next(100));$now=$script:animationClock.Elapsed.TotalMilliseconds
+ $choice=Get-FoxBehaviorChoice ($script:desktopContext.Random.Next(100));$now=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
  switch($choice){
-  'idle-long'{Set-FoxAction 'idle' (2+$script:random.Next(4))}
+  'idle-long'{Set-FoxAction 'idle' (2+$script:desktopContext.Random.Next(4))}
   'roar'{if($now -ge $script:fox.NextRoar){Set-FoxAction 'roar'}else{Set-FoxAction 'idle' 2}}
-  'run'{Set-FoxAction 'run' (3+$script:random.Next(4))}
+  'run'{Set-FoxAction 'run' (3+$script:desktopContext.Random.Next(4))}
   'jump'{Start-FoxJump}
   'sleep'{Set-FoxAction 'sleep' 12}
   default{Set-FoxAction 'idle' 2}

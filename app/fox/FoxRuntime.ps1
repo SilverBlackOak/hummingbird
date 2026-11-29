@@ -45,7 +45,7 @@ function Set-FoxAppearanceDesktop([int]$size,[string]$color,[string]$style){
  Set-FoxPosition $script:fox.X ($script:fox.Ground-$script:foxImage.Height*164/180)
  $script:fox.Ground=$script:fox.Y+$script:foxImage.Height*164/180;$script:fox.Jump=$null
  if($script:fox.Action -eq 'jump'){Set-FoxAction 'idle' 2}
- Update-FoxPose $script:animationClock.Elapsed.TotalMilliseconds
+ Update-FoxPose $script:desktopContext.Clock.Elapsed.TotalMilliseconds
 }
 function Show-FoxAppearance {
  if($script:appearanceWindow -and $script:appearanceWindow.IsVisible){$script:appearanceWindow.Activate() | Out-Null;return}
@@ -83,7 +83,7 @@ function Invoke-FoxRuntime([bool]$test=$false){
  $script:foxImage=New-PetImage (Get-FoxFrames $script:companionSettings.Palette).idle[0] 150 (150*180/256);$script:foxImage.IsHitTestVisible=$true;$script:foxImage.Stretch='Uniform';$script:foxImage.RenderTransformOrigin=[Windows.Point]::new(.5,.5);$script:foxImage.Cursor=[Windows.Input.Cursors]::Hand;$script:foxImage.ToolTip='Click for affection. Double-click to Rest. Drag to move, or hold 0.5 seconds. Right-click for actions.';$script:foxCanvas.Children.Add($script:foxImage) | Out-Null
  $script:foxZzz=New-FoxSleepLetters;$script:foxCanvas.Children.Add($script:foxZzz) | Out-Null
  $script:foxHearts=New-RetroText ([string][char]0x2665) 22;$script:foxHearts.Foreground=Get-RetroBrush '#F06788';$script:foxHearts.IsHitTestVisible=$false;$script:foxHearts.Visibility='Collapsed';$script:foxCanvas.Children.Add($script:foxHearts) | Out-Null
- $script:fox=[pscustomobject]@{X=200.0;Y=200.0;Ground=310.0;Facing=1;Action='idle';Born=0.0;Until=0.0;Rest=$false;Dragging=$false;SuppressClick=$false;PressAt=0.0;Offset=[Windows.Point]::new(0,0);PauseUntil=0.0;Jump=$null;TargetX=0.0;TailCenter=0.0;TailGround=0.0;ScreenSignature='';Poses=$null;HeartAt=-10000.0;NextHeart=20000.0;NextScreen=0.0;LastTime=$script:animationClock.Elapsed.TotalMilliseconds}
+ $script:fox=[pscustomobject]@{X=200.0;Y=200.0;Ground=310.0;Facing=1;Action='idle';Born=0.0;Until=0.0;Rest=$false;Dragging=$false;SuppressClick=$false;PressAt=0.0;Offset=[Windows.Point]::new(0,0);PauseUntil=0.0;Jump=$null;TargetX=0.0;TailCenter=0.0;TailGround=0.0;ScreenSignature='';Poses=$null;HeartAt=-10000.0;NextHeart=20000.0;NextScreen=0.0;LastTime=$script:desktopContext.Clock.Elapsed.TotalMilliseconds}
  $script:foxHandle=[IntPtr]::Zero;Initialize-FoxAutonomy;Update-FoxWorld;Set-FoxAppearance $script:companionSettings.SizeIndex $script:companionSettings.Palette $script:companionSettings.BirdStyle
  $b=Get-FoxBounds;$ground=(Get-FoxGrounds $b)[2];$script:fox.Ground=$ground;Set-FoxPosition ($b.Left+$b.Width*.45) ($ground-$script:foxImage.Height*164/180);Set-FoxAction 'idle' 2
  $script:foxMenu=[Windows.Controls.ContextMenu]::new();$script:foxMenu.FontSize=11.7;$script:foxImage.ContextMenu=$script:foxMenu
@@ -98,18 +98,18 @@ function Invoke-FoxRuntime([bool]$test=$false){
   if($command -in @('Walk','Run','Jump','Chase cursor','Chase tail')){$script:foxActionMenus+=,$entry;$script:foxTrayActions+=,$trayEntry}
  }
  Update-FoxMenus
- $script:foxImage.Add_PreviewMouseLeftButtonDown({param($sender,$eventArgs)$script:fox.PressAt=$script:animationClock.Elapsed.TotalMilliseconds;$point=Get-FoxDragPointerV42;$script:fox.DragPressPointer=$point;$script:fox.Offset=[Windows.Point]::new($point.X-$script:fox.X,$point.Y-$script:fox.Y);$sender.CaptureMouse() | Out-Null;$eventArgs.Handled=$true
+ $script:foxImage.Add_PreviewMouseLeftButtonDown({param($sender,$eventArgs)$script:fox.PressAt=$script:desktopContext.Clock.Elapsed.TotalMilliseconds;$point=Get-FoxDragPointerV42;$script:fox.DragPressPointer=$point;$script:fox.Offset=[Windows.Point]::new($point.X-$script:fox.X,$point.Y-$script:fox.Y);$sender.CaptureMouse() | Out-Null;$eventArgs.Handled=$true
   if($eventArgs.ClickCount -eq 2){$script:fox.SuppressClick=$true;Set-FoxRest}
  })
  $script:foxImage.Add_MouseMove({param($sender,$eventArgs)Move-FoxDrag ($eventArgs.GetPosition($script:foxCanvas))})
- $script:foxImage.Add_PreviewMouseLeftButtonUp({param($sender,$eventArgs)$dragged=End-FoxDrag;if(-not $dragged -and -not $script:fox.SuppressClick){if($script:fox.Action -eq 'sleep'){Wake-Fox}else{$script:fox.HeartAt=$script:animationClock.Elapsed.TotalMilliseconds}};$script:fox.SuppressClick=$false;$eventArgs.Handled=$true})
+ $script:foxImage.Add_PreviewMouseLeftButtonUp({param($sender,$eventArgs)$dragged=End-FoxDrag;if(-not $dragged -and -not $script:fox.SuppressClick){if($script:fox.Action -eq 'sleep'){Wake-Fox}else{$script:fox.HeartAt=$script:desktopContext.Clock.Elapsed.TotalMilliseconds}};$script:fox.SuppressClick=$false;$eventArgs.Handled=$true})
  $script:foxImage.Add_LostMouseCapture({if($script:fox.Dragging){End-FoxDrag | Out-Null}})
- $script:foxImage.Add_PreviewMouseRightButtonDown({$script:fox.PauseUntil=$script:animationClock.Elapsed.TotalMilliseconds+3000})
- $script:foxMenu.Add_Opened({$script:fox.PauseUntil=$script:animationClock.Elapsed.TotalMilliseconds+3000;Update-FoxMenus})
+ $script:foxImage.Add_PreviewMouseRightButtonDown({$script:fox.PauseUntil=$script:desktopContext.Clock.Elapsed.TotalMilliseconds+3000})
+ $script:foxMenu.Add_Opened({$script:fox.PauseUntil=$script:desktopContext.Clock.Elapsed.TotalMilliseconds+3000;Update-FoxMenus})
  $script:foxWindow.Add_SourceInitialized({$script:foxHandle=[Windows.Interop.WindowInteropHelper]::new($script:foxWindow).Handle;$bits=[OverlayNative]::GetWindowLong($script:foxHandle,-20);[OverlayNative]::SetWindowLong($script:foxHandle,-20,($bits -bor 0x80 -bor 0x20)) | Out-Null})
  $script:foxTick=[Windows.Threading.DispatcherTimer]::new();$script:foxTick.Interval=[timespan]::FromMilliseconds(25)
  $script:foxTick.Add_Tick({
-  $now=$script:animationClock.Elapsed.TotalMilliseconds;$dt=[Math]::Max(.001,[Math]::Min(.05,($now-$script:fox.LastTime)/1000));$script:fox.LastTime=$now
+  $now=$script:desktopContext.Clock.Elapsed.TotalMilliseconds;$dt=[Math]::Max(.001,[Math]::Min(.05,($now-$script:fox.LastTime)/1000));$script:fox.LastTime=$now
   if($now -ge $script:fox.NextScreen){Update-FoxWorld;$script:fox.NextScreen=$now+1000}
   $cursor=[OverlayNative+POINT]::new();[OverlayNative]::GetCursorPos([ref]$cursor) | Out-Null;$cx=$cursor.X/$script:dpiScale-$left;$cy=$cursor.Y/$script:dpiScale-$top
   if($script:foxImage.IsMouseCaptured){Move-FoxDrag ([Windows.Input.Mouse]::GetPosition($script:foxCanvas))}

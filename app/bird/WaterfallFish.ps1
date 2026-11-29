@@ -36,13 +36,13 @@ function Update-BathDrips([long]$elapsed){
 
 function Reset-BathFishEvents([bool]$allowRandom=(-not $SmokeTest)) {
   Clear-WaterfallFish
-  $count=if($allowRandom){$script:random.Next(3)}else{0}
+  $count=if($allowRandom){$script:desktopContext.Random.Next(3)}else{0}
   $script:bath | Add-Member -NotePropertyName FishLimit -NotePropertyValue $count -Force
   $script:bath | Add-Member -NotePropertyName FishSpawned -NotePropertyValue 0 -Force
-  $script:bath | Add-Member -NotePropertyName FishTimes -NotePropertyValue @((1800+$script:random.Next(1800)),(5800+$script:random.Next(1700))) -Force
+  $script:bath | Add-Member -NotePropertyName FishTimes -NotePropertyValue @((1800+$script:desktopContext.Random.Next(1800)),(5800+$script:desktopContext.Random.Next(1700))) -Force
   $script:bath | Add-Member -NotePropertyName FishOrigins -NotePropertyValue ([Collections.Generic.List[double]]::new()) -Force
   # One roll per waterfall, never a repeated per-frame or per-fish probability.
-  $script:bath | Add-Member -NotePropertyName ScareAllowed -NotePropertyValue (Test-FishScareRoll ($script:random.Next(100))) -Force
+  $script:bath | Add-Member -NotePropertyName ScareAllowed -NotePropertyValue (Test-FishScareRoll ($script:desktopContext.Random.Next(100))) -Force
 }
 
 function Test-FishScareRoll([int]$roll){return $roll -ge 0 -and $roll -lt 30}
@@ -55,14 +55,14 @@ function Start-WaterfallFishJump([long]$elapsed) {
   $bath=$script:bath
   if(-not $bath -or $bath.Stage -ne 'splash' -or $bath.FishSpawned -ge $bath.FishLimit -or $bath.FishSpawned -ge 2){return $false}
   $size=$bird.Width*.60
-  $near=$script:random.Next(100) -lt 40
-  $y=if($near){$bath.Y+$bird.Height*.9}else{$bath.WaterY+$script:random.NextDouble()*[Math]::Max(1,$waterfall.Height-$size)}
+  $near=$script:desktopContext.Random.Next(100) -lt 40
+  $y=if($near){$bath.Y+$bird.Height*.9}else{$bath.WaterY+$script:desktopContext.Random.NextDouble()*[Math]::Max(1,$waterfall.Height-$size)}
   $y=[Math]::Max($bath.WaterY+$size,[Math]::Min($bath.WaterY+$waterfall.Height-$size,$y))
   if($bath.FishOrigins.Count){
     $previous=$bath.FishOrigins[$bath.FishOrigins.Count-1]
     $minimum=$bath.WaterY+$size; $maximum=$bath.WaterY+$waterfall.Height-$size
     $gap=[Math]::Min($size*1.5,($maximum-$minimum)*.4)
-    for($attempt=0;$attempt -lt 30 -and [Math]::Abs($y-$previous) -lt $gap;$attempt++){$y=$minimum+$script:random.NextDouble()*($maximum-$minimum)}
+    for($attempt=0;$attempt -lt 30 -and [Math]::Abs($y-$previous) -lt $gap;$attempt++){$y=$minimum+$script:desktopContext.Random.NextDouble()*($maximum-$minimum)}
     if([Math]::Abs($y-$previous) -lt $gap){$y=if($previous- $minimum -gt $maximum-$previous){$minimum}else{$maximum}}
   }
   $x=$bath.WaterX+$waterfall.Width*.5-$size*.5
@@ -84,7 +84,7 @@ function Start-FishEscape {
   if(-not $script:bath){return}
   $bath=$script:bath; $bx=[Windows.Controls.Canvas]::GetLeft($bird); $by=[Windows.Controls.Canvas]::GetTop($bird)
   $target=Get-SafeFlightTarget ($bx-$bath.Mirror*[Math]::Max(320,$bird.Width*3)) ($by-$bird.Height*.5)
-  $script:fishEscape=[pscustomobject]@{Born=$script:animationClock.ElapsedMilliseconds;X=$target[0];Y=$target[1]}
+  $script:fishEscape=[pscustomobject]@{Born=$script:desktopContext.Clock.ElapsedMilliseconds;X=$target[0];Y=$target[1]}
   $script:bath=$null; Clear-WaterfallFish; $waterfall.Visibility='Collapsed'; $script:bathActor.Visibility='Collapsed'; $script:splashLayer.Visibility='Collapsed'
   $bird.Opacity=1; $script:cursorVisit=$null
   Show-State 'fish-scared' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue; $script:birdRuntime.HoverUntil=[datetime]::MinValue
@@ -122,9 +122,9 @@ function Test-WaterfallFish {
   Assert-Refinement ([Math]::Abs($waterfall.Width-$bird.Width*.95*.7) -lt .01 -and $script:waterFrames.Count -eq 8) 'Waterfall width or animation failed.'
   foreach($side in @(-1,1)){
     $script:bath.Mirror=$side; $script:bath.Stage='splash'; $script:bath.FishLimit=2; $script:bath.FishSpawned=0
-    Assert-Refinement (Start-WaterfallFishJump $script:animationClock.ElapsedMilliseconds) 'First fish failed.'
-    Assert-Refinement (Start-WaterfallFishJump $script:animationClock.ElapsedMilliseconds) 'Second fish failed.'
-    Assert-Refinement (-not (Start-WaterfallFishJump $script:animationClock.ElapsedMilliseconds)) 'More than two fish spawned.'
+    Assert-Refinement (Start-WaterfallFishJump $script:desktopContext.Clock.ElapsedMilliseconds) 'First fish failed.'
+    Assert-Refinement (Start-WaterfallFishJump $script:desktopContext.Clock.ElapsedMilliseconds) 'Second fish failed.'
+    Assert-Refinement (-not (Start-WaterfallFishJump $script:desktopContext.Clock.ElapsedMilliseconds)) 'More than two fish spawned.'
     Assert-Refinement ($script:jumpingFish[0].Side -eq -$side) 'Fish jumped toward the outside edge.'
     Assert-Refinement ([Math]::Abs($script:jumpingFish[0].Y-$script:jumpingFish[1].Y) -gt $bird.Height*.3) 'Fish reused the same launch location.'
     $a=Get-FishJumpPoint $script:jumpingFish[0] 0; $b=Get-FishJumpPoint $script:jumpingFish[0] .5; $c=Get-FishJumpPoint $script:jumpingFish[0] 1
@@ -135,7 +135,7 @@ function Test-WaterfallFish {
   Assert-Refinement (Test-FishProximity ($bx+$bird.Width*.25) ($by+$bird.Height*.27) ($bird.Width*.5)) 'Nearby fish did not scare the bird.'
   Assert-Refinement (-not (Test-FishProximity ($bx+600) ($by+600) 60)) 'Distant fish scared the bird.'
   $script:bath.FishLimit=1; $script:bath.FishSpawned=0
-  $elapsed=$script:animationClock.ElapsedMilliseconds
+  $elapsed=$script:desktopContext.Clock.ElapsedMilliseconds
   Update-BathDrips ($script:bath.Born+100)
   $firstY=[Windows.Controls.Canvas]::GetTop($script:bathDrips.Children[0])
   Update-BathDrips ($script:bath.Born+500)

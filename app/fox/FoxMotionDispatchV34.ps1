@@ -20,7 +20,7 @@
   else{$f.Support=$s}
  }
  if($f.Route -and $now -ge $f.Until){Start-FoxJump ([Math]::Max($f.Route.X0,[Math]::Min($f.Route.X1-$script:foxImage.Width,$f.X))) $f.Route.Ground;return}
- if($now -ge $f.NextCursor -and -not $f.CursorVisit -and $f.Action -notin @('wake','tail')){Start-FoxCursorVisit $cursorX $cursorY;$f.NextCursor=$now+20000+$script:random.Next(15000);if($f.Action -eq 'jump'){return}}
+ if($now -ge $f.NextCursor -and -not $f.CursorVisit -and $f.Action -notin @('wake','tail')){Start-FoxCursorVisit $cursorX $cursorY;$f.NextCursor=$now+20000+$script:desktopContext.Random.Next(15000);if($f.Action -eq 'jump'){return}}
  if($now -ge $f.Until){$f.CursorVisit=$null;Choose-FoxActivity;return}
  if($f.Action -eq 'walk'){Invoke-WalkMotionV34 $now $dt;return}
  if($f.Action -in @('walk','run','chase')){

@@ -49,14 +49,14 @@ function Start-GrowingGarden {
   foreach($item in $script:foodItems){$canvas.Children.Remove($item.Element)}; $script:foodItems.Clear()
   foreach($item in $script:playSprites){$canvas.Children.Remove($item.Element)}; $script:playSprites.Clear()
   $nest.Visibility='Collapsed'; $script:cursorVisit=$null
-  $display=$screens[$script:random.Next($screens.Count)].Bounds
+  $display=$screens[$script:desktopContext.Random.Next($screens.Count)].Bounds
   $size=[Math]::Min(310,[Math]::Min($display.Width,$display.Height)-24)
-  $rightCorner=$script:random.Next(2) -eq 1
+  $rightCorner=$script:desktopContext.Random.Next(2) -eq 1
   $x=if($rightCorner){$display.Right-$left-$size-12}else{$display.Left-$left+12}
   $y=$display.Bottom-$top-$size+($size*22/362)-12
   $element=New-PetImage $script:growthFrames[0] $size $size
   $canvas.Children.Add($element) | Out-Null; Set-Position $element $x $y
-  $script:growingGarden=[pscustomobject]@{Element=$element;X=$x;Y=$y;Size=$size;Born=$script:animationClock.ElapsedMilliseconds;Stage='growing';Index=0;VisitBorn=0L;Completed=0;History=[Collections.Generic.List[long]]::new();Right=$rightCorner;BeeChecked=$false}
+  $script:growingGarden=[pscustomobject]@{Element=$element;X=$x;Y=$y;Size=$size;Born=$script:desktopContext.Clock.ElapsedMilliseconds;Stage='growing';Index=0;VisitBorn=0L;Completed=0;History=[Collections.Generic.List[long]]::new();Right=$rightCorner;BeeChecked=$false}
   Show-State 'garden-growing' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue
 }
 
@@ -102,7 +102,7 @@ function Start-GrowingGardenTest {
   $script:gardenTestTimer=[Windows.Threading.DispatcherTimer]::new(); $script:gardenTestTimer.Interval=[TimeSpan]::FromMilliseconds(250)
   $script:gardenTestTimer.Add_Tick({param($sender,$args)
     $garden=$script:growingGarden; Assert-Refinement ($null -ne $garden) 'Garden visit was interrupted.'
-    if($script:animationClock.ElapsedMilliseconds-$garden.Born -gt 35000){throw 'Three garden visits did not finish.'}
+    if($script:desktopContext.Clock.ElapsedMilliseconds-$garden.Born -gt 35000){throw 'Three garden visits did not finish.'}
     if($garden.Stage -eq 'drinking' -and -not $script:gardenPreviewSaved){Save-NectarDetail; $script:gardenPreviewSaved=$true}
     if($garden.Completed -eq 3){
       Assert-Refinement ($garden.History.Count -eq 3 -and @($garden.History | Where-Object {$_ -lt 3000}).Count -eq 0) 'A garden nectar visit was too short.'

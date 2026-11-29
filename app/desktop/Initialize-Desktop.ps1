@@ -17,19 +17,20 @@ public static class OverlayNative {
 '@
 
 $script:companionSettings = [pscustomobject]@{ PetName='Pip'; Palette='Ruby-throated'; SizeIndex=0; FlightMode='Active'; BirdStyle='Crystal'; PetSize=120.8 }
+$script:desktopContext = [pscustomobject]@{ Random=$null; Clock=$null }
 
 $ErrorActionPreference = 'Stop'
 [OverlayNative]::SetProcessDPIAware() | Out-Null
 $script:dpiScale=[OverlayNative]::GetDpiForSystem()/96.0
 
-$script:random = [Random]::new()
+$script:desktopContext.Random = [Random]::new()
 $script:spiderActive = $false
 $script:spiderUntil = [datetime]::MinValue
 $script:nextPlay = (Get-Date).AddMinutes(2)
 $script:nextCuriosity = (Get-Date).AddMinutes(3)
 $script:nextWaterfall = (Get-Date).AddMinutes(5)
-$script:nextSpider = (Get-Date).AddMinutes(8 + $script:random.NextDouble() * 4)
-$script:nextNap = (Get-Date).AddSeconds(75 + $script:random.Next(75))
+$script:nextSpider = (Get-Date).AddMinutes(8 + $script:desktopContext.Random.NextDouble() * 4)
+$script:nextNap = (Get-Date).AddSeconds(75 + $script:desktopContext.Random.Next(75))
 $script:foodItems = [Collections.Generic.List[object]]::new()
 $script:speechUntil = [datetime]::MinValue
 

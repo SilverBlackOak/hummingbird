@@ -87,6 +87,6 @@ function Update-FoxPoseCarry([double]$now){
  $script:foxCarryImage.Visibility='Visible';$script:foxImage.Opacity=0;$script:foxZzz.Visibility='Collapsed'
 }
 $script:foxV46Move=${function:Move-FoxDragPhysics}
-function Move-FoxDrag($point){& $script:foxV46Move $point;if($script:fox.Dragging){Update-FoxPose $script:animationClock.Elapsed.TotalMilliseconds}}
+function Move-FoxDrag($point){& $script:foxV46Move $point;if($script:fox.Dragging){Update-FoxPose $script:desktopContext.Clock.Elapsed.TotalMilliseconds}}
 $script:foxV46End=${function:End-FoxDragPhysics}
 function End-FoxDrag {$was=& $script:foxV46End;Hide-FoxCarry;return $was}

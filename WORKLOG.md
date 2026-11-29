@@ -11,6 +11,8 @@
 - Removed module-level style and mode defaults so `Initialize-Desktop.ps1` is the only settings initializer. The full menu, interaction, and three-stage animal-switch checks passed again.
 - Grouped eleven Bird state, movement, drag, timing, and food-count fields in `$script:birdRuntime`. Removed their Desktop initializers and migrated bird handlers and regression checks. Preserved the 15 ms tick, target update order, and mouse-capture sequence.
 - The PowerShell parse check and packaged build passed. The full `-InteractionTest` (including runtime-state and locked-policy probes) and `-SwitchTest` passed.
+- Grouped the shared random generator and Stopwatch under `desktopContext`. Kept the random creation and first draw order, plus the clock start point immediately before the chooser. Migrated bird, fox, and test references.
+- The PowerShell parse check, packaged build, full `-InteractionTest`, and full `-SwitchTest` passed. Search found no remaining random or animation-clock globals.
 - Added project-level Codex orchestration instructions and custom `developer`, `styler`, and `verifier` agents. Set Luna at medium reasoning effort and a three-agent concurrency limit.
 - Added README guidance for loading the project-scoped workflow in a trusted Codex session.
 - Moved the detailed sub-agent instructions into editable Markdown files. Kept TOML files as Codex agent registrations.
@@ -26,7 +28,7 @@
 
 ## Open work
 
-- Continue separating bird and fox behavior policy from movement and frame updates; move remaining feature state out of shared script scope.
+- Continue separating controller lifecycles and feature state from shared script scope; preserve fox actions and rendering during migration.
 - Expand bird autonomous-policy tests to cover unlocked choices and cursor-coordinate conversion.
 - Investigate the intermittent one-pixel butterfly drag assertion from an earlier baseline run. A later focused run passed.
 - Validate mixed-DPI and multi-monitor behavior on physical displays.

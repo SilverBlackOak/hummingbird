@@ -15,7 +15,7 @@ function Test-FoxCore {
  Start-FoxSettle
  Assert-Refinement ($script:fox.Action -eq 'idle') 'Stopping restored walking frames.'
  $script:fox.Action='walk';$script:fox.Moving=$true
- Update-FoxMotion $script:animationClock.Elapsed.TotalMilliseconds .016 0 0
+ Update-FoxMotion $script:desktopContext.Clock.Elapsed.TotalMilliseconds .016 0 0
  Assert-Refinement ($script:fox.Action -eq 'idle') 'A stale walking state entered its old brake path.'
  foreach($i in 0..999){Choose-FoxActivity;Assert-Refinement ($script:fox.Action -notin @('walk','settle')) 'Random selection restored walking.';$script:fox.Jump=$null;$script:fox.FlightPhase='grounded';$script:fox.Rest=$false;Reset-FoxTestFloor}
  Reset-FoxTestFloor;Start-FoxJump ($script:fox.X+20) $script:fox.Ground

@@ -45,12 +45,12 @@ function Start-Counterattack {
   $script:spiderPhase='counter'; $script:birdRuntime.State='counterattack'; $script:birdRuntime.StateUntil=[datetime]::MaxValue
   $script:spiderUntil=(Get-Date).AddSeconds(20); $script:cursorVisit=$null; $script:birdRuntime.HoverUntil=[datetime]::MinValue
   foreach($cloud in $script:clouds) { $canvas.Children.Remove($cloud.Element) }; $script:clouds.Clear()
-  Update-BirdPose 0; Update-CounterEffects $script:animationClock.ElapsedMilliseconds
+  Update-BirdPose 0; Update-CounterEffects $script:desktopContext.Clock.ElapsedMilliseconds
 }
 
 function Get-SpiderSpawn {
   $bx=[System.Windows.Controls.Canvas]::GetLeft($bird); $by=[System.Windows.Controls.Canvas]::GetTop($bird)
-  $angle=$script:random.NextDouble()*2*[Math]::PI; $best=$null; $bestDistance=-1.0
+  $angle=$script:desktopContext.Random.NextDouble()*2*[Math]::PI; $best=$null; $bestDistance=-1.0
   for($i=0;$i -lt 12;$i++) {
     $a=$angle+$i*[Math]::PI/6
     $point=Get-ScreenPoint ($bx+450*[Math]::Cos($a)) ($by+450*[Math]::Sin($a)) $spider.Width $spider.Height
@@ -101,10 +101,10 @@ function Cover-SpiderInFeathers([double]$elapsed) {
   $script:featherCover.Children.Clear(); $script:featherCover.Visibility='Visible'; $script:featherCover.Opacity=1
   Set-Position $script:featherCover ([System.Windows.Controls.Canvas]::GetLeft($spider)) ([System.Windows.Controls.Canvas]::GetTop($spider))
   for($i=0;$i -lt 16;$i++) {
-    $size=$spider.Width*(.25+$script:random.NextDouble()*.18)
-    $feather=New-PetImage $script:featherSprites[$script:random.Next($script:featherSprites.Count)] $size $size
-    $feather.RenderTransformOrigin=[System.Windows.Point]::new(.5,.5); $feather.RenderTransform=[System.Windows.Media.RotateTransform]::new($script:random.Next(360))
-    Set-Position $feather ($script:random.NextDouble()*[Math]::Max(0,$spider.Width-$size)) ($script:random.NextDouble()*[Math]::Max(0,$spider.Height-$size))
+    $size=$spider.Width*(.25+$script:desktopContext.Random.NextDouble()*.18)
+    $feather=New-PetImage $script:featherSprites[$script:desktopContext.Random.Next($script:featherSprites.Count)] $size $size
+    $feather.RenderTransformOrigin=[System.Windows.Point]::new(.5,.5); $feather.RenderTransform=[System.Windows.Media.RotateTransform]::new($script:desktopContext.Random.Next(360))
+    Set-Position $feather ($script:desktopContext.Random.NextDouble()*[Math]::Max(0,$spider.Width-$size)) ($script:desktopContext.Random.NextDouble()*[Math]::Max(0,$spider.Height-$size))
     $script:featherCover.Children.Add($feather) | Out-Null
   }
 }

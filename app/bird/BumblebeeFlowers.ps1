@@ -45,10 +45,10 @@ function Set-FlowerBeePhase([string]$phase,[long]$elapsed){
 }
 function Start-FlowerBee([string]$source,[int]$appearanceRoll=-1,[int]$winnerRoll=-1,[int]$edge=-1){
   if($script:flowerBee -or $script:restMode -or $script:spiderActive -or $web.Visibility -eq 'Visible'){return $false}
-  if($appearanceRoll -lt 0){if($SmokeTest){return $false};$appearanceRoll=$script:random.Next(100)}
+  if($appearanceRoll -lt 0){if($SmokeTest){return $false};$appearanceRoll=$script:desktopContext.Random.Next(100)}
   if(-not (Test-BeeAppearanceRoll $appearanceRoll)){return $false}
   $point=Get-FlowerBeePoint $source;if(-not $point){return $false}
-  if($winnerRoll -lt 0){$winnerRoll=$script:random.Next(100)}
+  if($winnerRoll -lt 0){$winnerRoll=$script:desktopContext.Random.Next(100)}
   $size=$bird.Width*.60;$spawn=New-EdgeFlight $size $edge
   $element=New-PetImage $script:beeFrames[0] $size $size
   $element.RenderTransformOrigin=[Windows.Point]::new(.5,.5);$element.RenderTransform=[Windows.Media.ScaleTransform]::new(1,1)
@@ -59,7 +59,7 @@ function Start-FlowerBee([string]$source,[int]$appearanceRoll=-1,[int]$winnerRol
   $pollen=[Windows.Controls.Canvas]::new();$pollen.IsHitTestVisible=$false;$pollen.Visibility='Collapsed'
   foreach($i in 0..7){$dot=[Windows.Shapes.Ellipse]::new();$dot.Width=3;$dot.Height=3;$dot.Fill=[Windows.Media.Brushes]::Gold;$pollen.Children.Add($dot) | Out-Null}
   foreach($layer in @($cues,$pollen)){$canvas.Children.Add($layer) | Out-Null;[Windows.Controls.Panel]::SetZIndex($layer,16)}
-  $elapsed=$script:animationClock.ElapsedMilliseconds
+  $elapsed=$script:desktopContext.Clock.ElapsedMilliseconds
   $escape=Get-SafeFlightTarget ($point[0]+$(if($point[0] -lt $window.Width/2){340}else{-340})) ($point[1]-180)
   $script:flowerBee=[pscustomobject]@{Source=$source;Owner=$(if($source -eq 'garden'){$script:growingGarden}else{$script:gift});Stage='enter';Born=$elapsed;LastTick=$elapsed;BirdWins=(Test-BirdBeeWinRoll $winnerRoll);Element=$element;Cues=$cues;Pollen=$pollen;Size=$size;X=$spawn.X;Y=$spawn.Y;Edge=$spawn.Edge;FlowerX=$point[0];FlowerY=$point[1];AwayX=$escape[0];AwayY=$escape[1];ExitX=$spawn.X;ExitY=$spawn.Y;Pollinated=$false}
   Register-DraggableItem $script:flowerBee 'Bumblebee'
@@ -82,7 +82,7 @@ function Complete-FlowerBee {
   if($source -eq 'garden' -and $script:growingGarden){
     $garden=$script:growingGarden
     if(-not $won){$garden.History.Add(4000);$garden.Completed++;$garden.Index++}
-    if($garden.Index -ge 3){$garden.Stage='done';$garden.VisitBorn=$script:animationClock.ElapsedMilliseconds;Show-State 'garden-finished' '';Choose-RoamTarget}
+    if($garden.Index -ge 3){$garden.Stage='done';$garden.VisitBorn=$script:desktopContext.Clock.ElapsedMilliseconds;Show-State 'garden-finished' '';Choose-RoamTarget}
     else{$garden.Stage='flying';Show-State 'garden-flying' ''}
   }elseif($script:gift){
     if($won){Show-State 'gift' ''; $script:birdRuntime.HoverUntil=[datetime]::MinValue}
@@ -173,14 +173,14 @@ function Test-FlowerBee {
   Assert-Refinement ($bee.Stage -eq 'bee-chase' -and $bee.Cues.Visibility -eq 'Visible' -and $bird.Opacity -lt .5) 'Annoyed bee did not scare the bird.'
   Save-PrototypeScene 'Hummingbird_v9-bee-chase-preview'
   Update-FlowerBee .015 ($bee.Born+2600);Assert-Refinement ($bee.Stage -eq 'return' -and $bird.Opacity -eq 1) 'Bee did not return after scaring the bird.'
-  Set-FlowerBeePhase 'pollinate' $script:animationClock.ElapsedMilliseconds;Update-FlowerBee .015 ($bee.Born+3999)
+  Set-FlowerBeePhase 'pollinate' $script:desktopContext.Clock.ElapsedMilliseconds;Update-FlowerBee .015 ($bee.Born+3999)
   Assert-Refinement ($bee.Stage -eq 'pollinate' -and $bee.Pollen.Visibility -eq 'Visible') 'Pollination ended too early.'
   Update-FlowerBee .015 ($bee.Born+4000);Assert-Refinement ($bee.Pollinated -and $bee.Stage -eq 'leave') 'Bee did not pollinate the flower.'
   Update-FlowerBee .015 ($bee.Born+1800);Assert-Refinement (-not $script:flowerBee -and -not $script:gift) 'Bee-owned flower cleanup failed.'
   foreach($winner in @(0,50)){
     Start-GrowingGarden;$garden=$script:growingGarden;$garden.Born-=4800
     Start-FlowerBee 'garden' 0 $winner 2 | Out-Null;$garden.BeeChecked=$true
-    Update-GrowingGarden .05 $script:animationClock.ElapsedMilliseconds
+    Update-GrowingGarden .05 $script:desktopContext.Clock.ElapsedMilliseconds
     Assert-Refinement ($script:growingGarden -eq $garden -and $garden.Stage -eq 'growing') 'Garden and bee controllers competed for movement.'
     Complete-FlowerBee
     Assert-Refinement ($garden.Index -eq $(if($winner -eq 0){0}else{1}) -and $garden.Stage -eq 'flying') 'Garden flower ownership did not resume correctly.'
@@ -211,13 +211,13 @@ function Begin-LiveBeeScenario([int]$winner){
   $script:gift.X=$safe[0]+$bird.Width*.8;$script:gift.Y=$safe[1]+$bird.Height*.44-$script:gift.Element.Height*.25
   Set-Position $script:gift.Element $script:gift.X $script:gift.Y
   Start-FlowerBee 'gift' 0 $winner $(if($winner -eq 0){2}else{3}) | Out-Null
-  $script:beeLiveBorn=$script:animationClock.ElapsedMilliseconds;$script:beeLiveSeen=@{}
+  $script:beeLiveBorn=$script:desktopContext.Clock.ElapsedMilliseconds;$script:beeLiveSeen=@{}
 }
 function Start-FlowerBeeLiveTest {
   $script:beeLiveWinner=0;$script:beeLiveVisits=$script:flowerVisits;Begin-LiveBeeScenario 0
   $script:beeLiveTimer=[Windows.Threading.DispatcherTimer]::new();$script:beeLiveTimer.Interval=[TimeSpan]::FromMilliseconds(75)
   $script:beeLiveTimer.Add_Tick({param($sender,$args)
-    $elapsed=$script:animationClock.ElapsedMilliseconds
+    $elapsed=$script:desktopContext.Clock.ElapsedMilliseconds
     Assert-Refinement ($elapsed-$script:beeLiveBorn -lt 35000) 'Live bee encounter did not complete.'
     $bee=$script:flowerBee
     if($bee){

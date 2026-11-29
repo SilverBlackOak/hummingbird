@@ -1,5 +1,7 @@
 function Test-BirdRuntimeState {
  $runtime=$script:birdRuntime
+ Assert-Refinement ($script:desktopContext.Random -is [Random]) 'Shared random service is unavailable.'
+ Assert-Refinement ($script:desktopContext.Clock -is [Diagnostics.Stopwatch] -and $script:desktopContext.Clock.IsRunning) 'Shared clock is unavailable or stopped.'
  Assert-Refinement ($runtime.State -eq 'idle') 'Bird runtime did not start idle.'
  Assert-Refinement ($runtime.StateUntil -is [datetime] -and $runtime.StateUntil -eq [datetime]::MaxValue) 'Bird state deadline has the wrong type or initial value.'
  Assert-Refinement ($runtime.TargetX -ge 0 -and $runtime.TargetX -le $window.Width-$bird.Width -and $runtime.TargetY -ge 0 -and $runtime.TargetY -le $window.Height-$bird.Height) 'Bird runtime target is outside the desktop window.'

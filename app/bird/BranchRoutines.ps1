@@ -101,7 +101,7 @@ function Read-UnifiedPerchAtlas([string]$palette){
 }
 function Get-NextRestRoutine {
   if($script:restBag.Count -eq 0){
-    $order=@('sleep','sunbathe','preen') | Sort-Object {$script:random.Next()}
+    $order=@('sleep','sunbathe','preen') | Sort-Object {$script:desktopContext.Random.Next()}
     foreach($kind in $order){$script:restBag.Add($kind)}
   }
   $kind=$script:restBag[0]; $script:restBag.RemoveAt(0); return $kind
@@ -115,19 +115,19 @@ function Stop-BranchRoutine {
 function Start-BranchRoutine([string]$kind,[string]$mode='awake') {
   Stop-BranchRoutine
   $script:restMode=$mode -eq 'rest'
-  $script:branchRoutine=[pscustomobject]@{Kind=$kind;Mode=$mode;Born=$script:animationClock.ElapsedMilliseconds;Waking=$false;ResumeRest=$false;Location='branch';Pending=$null;GroomAfter=$false;Duration=$(if($kind -eq 'dry'){5000}elseif($kind -eq 'sleep'){15000}elseif($kind -eq 'neutral'){2000}else{8500})}
+  $script:branchRoutine=[pscustomobject]@{Kind=$kind;Mode=$mode;Born=$script:desktopContext.Clock.ElapsedMilliseconds;Waking=$false;ResumeRest=$false;Location='branch';Pending=$null;GroomAfter=$false;Duration=$(if($kind -eq 'dry'){5000}elseif($kind -eq 'sleep'){15000}elseif($kind -eq 'neutral'){2000}else{8500})}
   $script:birdRuntime.State=if($mode -eq 'rest'){'resting'}elseif($mode -eq 'nap'){'sleeping'}elseif($kind -eq 'dry'){'drying'}else{'perch-action'}
   $script:birdRuntime.StateUntil=[datetime]::MaxValue; $script:cursorVisit=$null; $bird.Opacity=1
-  $script:branchLastTick=$script:animationClock.ElapsedMilliseconds
+  $script:branchLastTick=$script:desktopContext.Clock.ElapsedMilliseconds
   Place-RestBranch; $nest.Visibility='Collapsed'
 }
 function Start-AnimatedNap([string]$location='random',[string]$groom='random'){
   if($script:restMode){return}
   Start-BranchRoutine 'sleep' 'nap'
-  if($location -eq 'random'){$location=if(-not $SmokeTest -and $script:random.Next(2)){'branch'}else{'nest'}}
+  if($location -eq 'random'){$location=if(-not $SmokeTest -and $script:desktopContext.Random.Next(2)){'branch'}else{'nest'}}
   $script:branchRoutine.Location=$location
   if($location -eq 'nest'){
-    if($groom -eq 'random'){$groom=if($SmokeTest -or $script:random.Next(2) -eq 0){'none'}elseif($script:random.Next(2) -eq 0){'before'}else{'after'}}
+    if($groom -eq 'random'){$groom=if($SmokeTest -or $script:desktopContext.Random.Next(2) -eq 0){'none'}elseif($script:desktopContext.Random.Next(2) -eq 0){'before'}else{'after'}}
     if($groom -eq 'before'){$script:branchRoutine.Kind='preen';$script:branchRoutine.Duration=8500;$script:branchRoutine.Pending='sleep'}
     elseif($groom -eq 'after'){$script:branchRoutine.GroomAfter=$true}
     $script:branch.Visibility='Collapsed';Place-SleepingBird
@@ -145,7 +145,7 @@ function Get-SmoothPerchPose($frames,[double]$position,[string]$kind){
     $frame=[Windows.Media.Imaging.BitmapSource]::Create(256,256,96,96,[Windows.Media.PixelFormats]::Pbgra32,$null,$pixels,1024);$frame.Freeze();$script:perchBlendCache[$key]=$frame
   };return $script:perchBlendCache[$key]
 }
-function Get-BranchRoutinePose([long]$elapsed=$script:animationClock.ElapsedMilliseconds) {
+function Get-BranchRoutinePose([long]$elapsed=$script:desktopContext.Clock.ElapsedMilliseconds) {
   $routine=$script:branchRoutine; $age=[Math]::Max(0,$elapsed-$routine.Born)
   $poses=$script:branchPoses[$script:companionSettings.Palette]
   switch($routine.Kind){
@@ -187,12 +187,12 @@ function Update-BranchRoutines([long]$elapsed) {
             Start-BranchRoutine 'sleep' 'nap';$script:branchRoutine.Location='nest';$script:branchRoutine.Duration=$duration;$script:branch.Visibility='Collapsed';Place-SleepingBird
           }else{Stop-BranchRoutine;$nest.Visibility='Collapsed';Show-State 'idle' '';Choose-RoamTarget}
         }else{$routine.Waking=$true;$routine.Born=$elapsed}
-      }else{Stop-BranchRoutine;Show-State 'idle' '';Choose-RoamTarget;$script:nextQuietRoutine=(Get-Date).AddSeconds(60+$script:random.Next(90))}
+      }else{Stop-BranchRoutine;Show-State 'idle' '';Choose-RoamTarget;$script:nextQuietRoutine=(Get-Date).AddSeconds(60+$script:desktopContext.Random.Next(90))}
     }
     return
   }
   if(-not $SmokeTest -and (Get-Date) -ge $script:nextQuietRoutine -and $script:birdRuntime.State -eq 'idle' -and -not $script:spiderActive -and -not $script:gift -and -not $script:bath -and -not $script:cursorVisit -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0 -and -not $bird.IsMouseCaptured -and -not (Test-MenuPause)){
-    Start-BranchRoutine $(if($script:random.Next(2)){'sunbathe'}else{'preen'})
+    Start-BranchRoutine $(if($script:desktopContext.Random.Next(2)){'sunbathe'}else{'preen'})
   }
 }
 function Update-DryingDrops([double]$age){
@@ -211,7 +211,7 @@ function Update-DryingDrops([double]$age){
   }
 }
 function Get-NectarFlappingPose([int]$frameIndex) {
-  $wing=$frameIndex%8; $tongue=[int][Math]::Floor(($script:animationClock.ElapsedMilliseconds-$script:nectarBorn)/90)%4
+  $wing=$frameIndex%8; $tongue=[int][Math]::Floor(($script:desktopContext.Clock.ElapsedMilliseconds-$script:nectarBorn)/90)%4
   $key=$script:companionSettings.Palette+':'+$wing+':'+$tongue
   if(-not $script:nectarFlapCache.ContainsKey($key)){
     $visual=[Windows.Media.DrawingVisual]::new();$dc=$visual.RenderOpen()
@@ -281,7 +281,7 @@ function Test-BranchRoutines {
     Assert-Refinement ($first -ne $second -and $script:birdRuntime.State -eq 'sleeping' -and $script:branchRoutine.Location -eq $location) 'Nap animation or location failed.'
     Stop-BranchRoutine;$nest.Visibility='Collapsed';$script:birdRuntime.State='idle'
   }
-  $script:nectarBorn=$script:animationClock.ElapsedMilliseconds
+  $script:nectarBorn=$script:desktopContext.Clock.ElapsedMilliseconds
   Assert-Refinement ((Get-NectarFlappingPose 0) -ne (Get-NectarFlappingPose 4)) 'Nectar wings are frozen.'
   foreach($timing in @('before','after')){
     Start-AnimatedNap 'nest' $timing
@@ -291,7 +291,7 @@ function Test-BranchRoutines {
       Assert-Refinement ($script:branchRoutine.Kind -eq 'sleep' -and $script:branchRoutine.Location -eq 'nest') 'Nest grooming did not transition into sleep.'
     }
     $script:branchRoutine.Born-=2200;Update-BirdPose 0
-    Update-CompanionInteractions .015 $script:animationClock.ElapsedMilliseconds ([Windows.Controls.Canvas]::GetLeft($bird)) ([Windows.Controls.Canvas]::GetTop($bird))
+    Update-CompanionInteractions .015 $script:desktopContext.Clock.ElapsedMilliseconds ([Windows.Controls.Canvas]::GetLeft($bird)) ([Windows.Controls.Canvas]::GetTop($bird))
     Assert-Refinement ($script:zzz.Visibility -eq 'Visible' -and $nest.Visibility -eq 'Visible' -and $script:branch.Visibility -eq 'Collapsed') 'Nest sleep ZZZ or fixed nest failed.'
     Update-BranchRoutines ($script:branchRoutine.Born+$script:branchRoutine.Duration);Update-BranchRoutines ($script:branchRoutine.Born+960)
     if($timing -eq 'after'){
@@ -301,7 +301,7 @@ function Test-BranchRoutines {
     Assert-Refinement (-not $script:branchRoutine -and $nest.Visibility -eq 'Collapsed') 'Nest sleep/grooming lifecycle did not finish.'
   }
   Start-BranchRoutine 'sleep' 'rest';$script:branchRoutine.Born-=2200;Update-BirdPose 0
-  Update-CompanionInteractions .015 $script:animationClock.ElapsedMilliseconds ([Windows.Controls.Canvas]::GetLeft($bird)) ([Windows.Controls.Canvas]::GetTop($bird))
+  Update-CompanionInteractions .015 $script:desktopContext.Clock.ElapsedMilliseconds ([Windows.Controls.Canvas]::GetLeft($bird)) ([Windows.Controls.Canvas]::GetTop($bird))
   Assert-Refinement ($script:zzz.Visibility -eq 'Visible') 'Rest sleep lacks the same side ZZZ as an Awake nap.'
   Save-PrototypeScene 'Hummingbird_v9-rest-ZZZ-preview';Wake-Pet;Update-BranchRoutines ($script:branchRoutine.Born+960)
   [Console]::WriteLine('PASS: branch sleep/reverse wake, preen, sunbathe, five-second shake dry, and flapping nectar.')

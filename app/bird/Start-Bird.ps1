@@ -126,11 +126,11 @@ function Feed([string]$food) {
 }
 function Drop-Thing([string]$kind) {
   $thing = [System.Windows.Controls.Image]::new(); $thing.Width=45; $thing.Height=45; $thing.IsHitTestVisible=$false
-  $options=$script:foodSprites[$kind]; $thing.Source=$options[$script:random.Next($options.Count)]
+  $options=$script:foodSprites[$kind]; $thing.Source=$options[$script:desktopContext.Random.Next($options.Count)]
   [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($thing,[System.Windows.Media.BitmapScalingMode]::NearestNeighbor)
   $canvas.Children.Add($thing) | Out-Null
-  $x=$script:random.Next(30,[Math]::Max(31,[int]$window.Width-80))
-  $landing=$script:random.Next(150,[Math]::Max(151,[int]$window.Height-100))
+  $x=$script:desktopContext.Random.Next(30,[Math]::Max(31,[int]$window.Width-80))
+  $landing=$script:desktopContext.Random.Next(150,[Math]::Max(151,[int]$window.Height-100))
   $safe=Get-SafeFlightTarget ($x-$bird.Width*.4) ($landing-$bird.Height*.4)
   $x=$safe[0]+$bird.Width*.4; $landing=$safe[1]+$bird.Height*.4
   Set-Position $thing $x -45
@@ -260,7 +260,7 @@ $tick.Add_Tick({
   Update-ConnectedScreens
   $bx = [System.Windows.Controls.Canvas]::GetLeft($bird); $by = [System.Windows.Controls.Canvas]::GetTop($bird)
   $now = Get-Date
-  $elapsed=$script:animationClock.ElapsedMilliseconds
+  $elapsed=$script:desktopContext.Clock.ElapsedMilliseconds
   Update-ItemDragging $elapsed
   $dt=[Math]::Min(0.05,[Math]::Max(0.001,($elapsed-$script:birdRuntime.LastFrameTime)/1000.0)); $script:birdRuntime.LastFrameTime=$elapsed
   $frameIndex = [int][Math]::Floor($elapsed / 15) % 8
@@ -313,7 +313,7 @@ $tick.Add_Tick({
       $script:birdRuntime.TargetX=[Math]::Max(0,[Math]::Min($window.Width-$bird.Width,$cursor.X-$left-$bird.Width/2))
       $script:birdRuntime.TargetY=[Math]::Max(0,[Math]::Min($window.Height-$bird.Height,$cursor.Y-$top-$bird.Height/2))
       $safe=Get-SafeFlightTarget $script:birdRuntime.TargetX $script:birdRuntime.TargetY; $script:birdRuntime.TargetX=$safe[0]; $script:birdRuntime.TargetY=$safe[1]
-      if ([Math]::Abs($bx-$script:birdRuntime.TargetX) -lt 14 -and [Math]::Abs($by-$script:birdRuntime.TargetY) -lt 14) { $script:cursorVisit=$null; $script:birdRuntime.TargetX=$script:random.Next(20,[Math]::Max(21,[int]($window.Width-$bird.Width))); $script:birdRuntime.TargetY=$script:random.Next(30,[Math]::Max(31,[int]($window.Height-$bird.Height))); $script:nextCursorVisit=$now.AddSeconds(20) }
+      if ([Math]::Abs($bx-$script:birdRuntime.TargetX) -lt 14 -and [Math]::Abs($by-$script:birdRuntime.TargetY) -lt 14) { $script:cursorVisit=$null; $script:birdRuntime.TargetX=$script:desktopContext.Random.Next(20,[Math]::Max(21,[int]($window.Width-$bird.Width))); $script:birdRuntime.TargetY=$script:desktopContext.Random.Next(30,[Math]::Max(31,[int]($window.Height-$bird.Height))); $script:nextCursorVisit=$now.AddSeconds(20) }
       $script:birdRuntime.HoverUntil=[datetime]::MinValue
     }
   }
@@ -324,7 +324,7 @@ $tick.Add_Tick({
   if (-not $locked -and ($script:spiderActive -or $now -gt $script:birdRuntime.HoverUntil)) {
     $dxFly = $script:birdRuntime.TargetX - $bx; $dyFly = $script:birdRuntime.TargetY - $by; $flyDistance = [Math]::Sqrt($dxFly*$dxFly + $dyFly*$dyFly)
     if ($flyDistance -lt 12 -and -not $script:spiderActive -and -not $script:cursorVisit -and -not $script:gift -and $script:foodItems.Count -eq 0 -and $script:playSprites.Count -eq 0) {
-      $script:birdRuntime.HoverUntil = $now.AddMilliseconds(700 + $script:random.Next(1800))
+      $script:birdRuntime.HoverUntil = $now.AddMilliseconds(700 + $script:desktopContext.Random.Next(1800))
       Choose-RoamTarget
     } else {
       Move-BirdToward $script:birdRuntime.TargetX $script:birdRuntime.TargetY $dt

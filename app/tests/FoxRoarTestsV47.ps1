@@ -31,9 +31,9 @@ function Test-FoxCore {
  Assert-Refinement ($f.Jump -and $f.Action -eq 'jump' -and $f.PendingAction.Action -eq 'roar') 'Roar interrupted airborne motion.'
  Emit-FoxRoarNote 7 ($born+6000);Assert-Refinement ($script:foxRoarNotes.Count -eq 0) 'Airborne fox emitted a roar note.'
  $f.Jump=$null;$f.FlightPhase='grounded';$f.PendingAction=$null;Reset-FoxTestFloor
- $savedRandom=$script:random;$script:random=[Random]::new(47);$selected=$false
+ $savedRandom=$script:desktopContext.Random;$script:desktopContext.Random=[Random]::new(47);$selected=$false
  foreach($i in 0..99){Reset-FoxTestFloor;$f.NextRoar=0;Choose-FoxActivity;if($f.Action -eq 'roar'){$selected=$true;break}}
- $script:random=$savedRandom;Assert-Refinement $selected 'Roar cannot be randomly selected.'
+ $script:desktopContext.Random=$savedRandom;Assert-Refinement $selected 'Roar cannot be randomly selected.'
  $f.Jump=$null;$f.FlightPhase='grounded';$f.PendingAction=$null;Reset-FoxTestFloor;Clear-FoxRoarNotes
  [Console]::WriteLine('PASS: fourteen reference roar frames in five locked palettes; six note symbols; mouth-open emission, sequential random selection, mouth anchoring in both headings, float/fade/expiry, fixed root, pause suppression, airborne queueing and random activity selection.')
 }

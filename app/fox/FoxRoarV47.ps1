@@ -50,13 +50,13 @@ function Clear-FoxRoarNotes {foreach($n in $script:foxRoarNotes){$script:foxCanv
 function Emit-FoxRoarNote([int]$frame,[double]$now){
  $f=$script:fox
  if($f.Action -ne 'roar' -or -not $f.Grounded -or $f.Jump -or $f.Dragging -or $frame -lt 5 -or $frame -gt 10){return}
- $sprites=Get-FoxNoteSprites;$i=$script:random.Next($sprites.Count);if($i -eq $f.RoarLastNote){$i=($i+1+$script:random.Next($sprites.Count-1))%$sprites.Count};$f.RoarLastNote=$i
+ $sprites=Get-FoxNoteSprites;$i=$script:desktopContext.Random.Next($sprites.Count);if($i -eq $f.RoarLastNote){$i=($i+1+$script:desktopContext.Random.Next($sprites.Count-1))%$sprites.Count};$f.RoarLastNote=$i
  $image=[Windows.Controls.Image]::new();$image.Source=$sprites[$i];$image.IsHitTestVisible=$false;$image.Height=[Math]::Max(12,$script:foxImage.Width*.09);$image.Width=$image.Height*$image.Source.PixelWidth/$image.Source.PixelHeight
  [Windows.Media.RenderOptions]::SetBitmapScalingMode($image,'NearestNeighbor')
  $shadow=[Windows.Media.Effects.DropShadowEffect]::new();$shadow.Color=[Windows.Media.ColorConverter]::ConvertFromString('#FFF0D4');$shadow.BlurRadius=1;$shadow.ShadowDepth=1;$image.Effect=$shadow
  $scale=$script:foxImage.Width/256;$m=$script:foxRoarMouth[$frame];$x=$f.X+$(if($f.Facing -gt 0){$m[0]*$scale}else{$script:foxImage.Width-$m[0]*$scale});$y=$f.Y+$m[1]*$scale
  $noteLeft=$x+$(if($f.Facing -gt 0){0}else{-$image.Width});$noteTop=$y-$image.Height*.5
- $n=[pscustomobject]@{Image=$image;Born=$now;X=$noteLeft;Y=$noteTop;MouthX=$x;MouthY=$y;Facing=$f.Facing;Drift=(18+$script:random.Next(18));Rise=(26+$script:random.Next(18));Symbol=$i}
+ $n=[pscustomobject]@{Image=$image;Born=$now;X=$noteLeft;Y=$noteTop;MouthX=$x;MouthY=$y;Facing=$f.Facing;Drift=(18+$script:desktopContext.Random.Next(18));Rise=(26+$script:desktopContext.Random.Next(18));Symbol=$i}
  $script:foxRoarNotes.Add($n);$script:foxCanvas.Children.Add($image)|Out-Null
  [Windows.Controls.Canvas]::SetLeft($image,$noteLeft);[Windows.Controls.Canvas]::SetTop($image,$noteTop)
 }
@@ -101,5 +101,5 @@ function Update-FoxPose([double]$now){
  $i=if($f.Action -eq 'roar_return'){11+[Math]::Min(2,[int][Math]::Floor([Math]::Max(0.0,$now-$f.Born)/160.0))}else{[Math]::Min(13,[int][Math]::Floor([Math]::Max(0.0,$now-$f.Born)/140.0))}
  $f.RoarFrame=$i;$f.LastPose=$frames[$i]
  $script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:companionSettings.BirdStyle;[Windows.Controls.Canvas]::SetTop($script:foxImage,$f.Y)
- if($i -ge 5 -and $i -le 10 -and $now -ge $f.RoarNextNote){Emit-FoxRoarNote $i $now;$f.RoarNextNote=$now+230+$script:random.Next(120)}
+ if($i -ge 5 -and $i -le 10 -and $now -ge $f.RoarNextNote){Emit-FoxRoarNote $i $now;$f.RoarNextNote=$now+230+$script:desktopContext.Random.Next(120)}
 }

@@ -14,17 +14,17 @@ function Start-FoxTests {
  $script:foxDragPointerTest=[Windows.Point]::new($script:foxP0DesiredX+40,$script:foxP0DesiredY+60)
  Move-FoxDrag ([Windows.Point]::new($f.X+40,$f.Y+60))
  Assert-Refinement ($f.Dragging -and [Math]::Abs($f.X-$script:foxP0DesiredX) -lt .001 -and [Math]::Abs($f.Y-$script:foxP0DesiredY) -lt .001) 'A fast drag with stale WPF coordinates did not follow the live pointer.'
- Update-FoxPose $script:animationClock.Elapsed.TotalMilliseconds
+ Update-FoxPose $script:desktopContext.Clock.Elapsed.TotalMilliseconds
  Assert-Refinement ([Math]::Abs([Windows.Controls.Canvas]::GetLeft($script:foxImage)-$f.X) -lt .001 -and [Math]::Abs([Windows.Controls.Canvas]::GetTop($script:foxImage)-$f.Y) -lt .001) 'Dragging reused a stale walking draw position.'
  Save-FoxDetailPreview $script:foxWindow 'DesktopCompanions_v43-drag-held'
  $releaseX=$f.X;$releaseY=$f.Y;End-FoxDrag | Out-Null
  $script:foxDragPointerTest=$null
  Assert-Refinement ($f.X -eq $releaseX -and $f.Y -eq $releaseY) 'Native release teleported the root.'
- Update-FoxMotion $script:animationClock.Elapsed.TotalMilliseconds .016 0 0
- Update-FoxPose $script:animationClock.Elapsed.TotalMilliseconds
+ Update-FoxMotion $script:desktopContext.Clock.Elapsed.TotalMilliseconds .016 0 0
+ Update-FoxPose $script:desktopContext.Clock.Elapsed.TotalMilliseconds
  Assert-Refinement ([Math]::Abs([Windows.Controls.Canvas]::GetLeft($script:foxImage)-$releaseX) -lt .001 -and [Math]::Abs([Windows.Controls.Canvas]::GetTop($script:foxImage)-$releaseY) -lt 1) 'Native first drop frame teleported.'
  Save-FoxDetailPreview $script:foxWindow 'DesktopCompanions_v43-drag-released'
- $start=$script:animationClock.Elapsed.TotalMilliseconds
+ $start=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
  for($i=1;$i -le 200;$i++){
   $beforeX=$f.X;$beforeY=$f.Y;$beforeVy=[Math]::Abs($f.VerticalVelocity)
   Update-FoxMotion ($start+$i*16) .016 0 0
@@ -59,7 +59,7 @@ function Start-FoxTests {
  $r.Bottom=[int](($script:foxP0TargetGround+$top)*$script:dpiScale);$r.Top=$r.Bottom-[int](180*$script:dpiScale);$surface.Rect=$r
  $script:foxSurfaceTest=@($surface);Update-FoxSupports $true
  Start-FoxJump ($f.X+25) $script:foxP0TargetGround
- $script:foxP0TestY=$f.Y;$script:foxP0TestBorn=$script:animationClock.Elapsed.TotalMilliseconds
+ $script:foxP0TestY=$f.Y;$script:foxP0TestBorn=$script:desktopContext.Clock.Elapsed.TotalMilliseconds
  $f.PauseUntil=$script:foxP0TestBorn+3000
  Set-FoxAction 'idle' 2
  $script:foxP0Timer=[Windows.Threading.DispatcherTimer]::new();$script:foxP0Timer.Interval=[timespan]::FromMilliseconds(100)

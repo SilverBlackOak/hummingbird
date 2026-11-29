@@ -334,7 +334,7 @@ function Start-Rest {
 function Wake-Pet {
   if (-not $script:restMode -and $script:birdRuntime.State -ne 'resting') { return }
   if($script:branchRoutine -and $script:branchRoutine.Kind -eq 'sleep' -and -not $script:branchRoutine.Waking){
-    $script:branchRoutine.Waking=$true; $script:branchRoutine.Born=$script:animationClock.ElapsedMilliseconds; return
+    $script:branchRoutine.Waking=$true; $script:branchRoutine.Born=$script:desktopContext.Clock.ElapsedMilliseconds; return
   }
   $script:restMode=$false; Stop-BranchRoutine
   $script:branch.Visibility='Collapsed'; Show-State 'idle' ''; $script:birdRuntime.StateUntil=[datetime]::MaxValue
@@ -403,9 +403,9 @@ function Get-SafeFlightTarget([double]$x,[double]$y) {
 }
 
 function Choose-RoamTarget {
-  $display=$screens[$script:random.Next($screens.Count)].Bounds
-  $x=$display.Left-$left+$script:random.NextDouble()*[Math]::Max(0,$display.Width-$bird.Width)
-  $y=$display.Top-$top+$script:random.NextDouble()*[Math]::Max(0,$display.Height-$bird.Height)
+  $display=$screens[$script:desktopContext.Random.Next($screens.Count)].Bounds
+  $x=$display.Left-$left+$script:desktopContext.Random.NextDouble()*[Math]::Max(0,$display.Width-$bird.Width)
+  $y=$display.Top-$top+$script:desktopContext.Random.NextDouble()*[Math]::Max(0,$display.Height-$bird.Height)
   $target=Get-SafeFlightTarget $x $y; $script:birdRuntime.TargetX=$target[0]; $script:birdRuntime.TargetY=$target[1]
 }
 
@@ -530,7 +530,7 @@ function Start-InteractionTest {
         Assert-Refinement ($script:bath.Stage -eq 'splash' -and $script:bath.Entries -eq 1) 'Bath did not enter once.'
         Assert-Refinement (@($screens | Where-Object { $_.Bounds.Height -eq $waterfall.Height -and $_.Bounds.Top-$top -eq [System.Windows.Controls.Canvas]::GetTop($waterfall) }).Count -gt 0) 'Waterfall is not full monitor height.'
         Assert-Refinement ($waterfall.Visibility -eq 'Visible' -and $script:bathActor.Width -eq $bird.Width -and $script:bathActor.Height -eq $bird.Height) 'Bath size or full-height water is incorrect.'
-        Save-PrototypeScene 'preview-full-height-waterfall'; $script:bath.Born=$script:animationClock.ElapsedMilliseconds-9000
+        Save-PrototypeScene 'preview-full-height-waterfall'; $script:bath.Born=$script:desktopContext.Clock.ElapsedMilliseconds-9000
         Assert-Refinement ($script:splashLayer.Visibility -eq 'Visible' -and $script:splashLayer.Children.Count -eq 12) 'Wash splashes are missing.'
       }
       9 {

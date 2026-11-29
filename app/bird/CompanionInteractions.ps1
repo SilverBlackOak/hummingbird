@@ -66,7 +66,7 @@ function Initialize-CompanionInteractions {
   $script:gift=$null
   $script:cursorVisit=$null
   $script:nextCursorVisit=(Get-Date).AddSeconds(20)
-  $script:nextNatureVisit=(Get-Date).AddSeconds(55+$script:random.Next(55))
+  $script:nextNatureVisit=(Get-Date).AddSeconds(55+$script:desktopContext.Random.Next(55))
   $script:heartBursts=0; $script:flowerVisits=0
   $script:starCloud=New-PetImage $script:starFrames[0] ($bird.Width*1.65) ($bird.Height*1.65)
   $script:starCloud.Visibility='Collapsed'
@@ -125,7 +125,7 @@ function Initialize-Bath {
 }
 
 function Begin-Bath {
-  $screen=$screens[$script:random.Next($screens.Count)]; $onLeft=$script:random.Next(2) -eq 0
+  $screen=$screens[$script:desktopContext.Random.Next($screens.Count)]; $onLeft=$script:desktopContext.Random.Next(2) -eq 0
   $waterfall.Height=$screen.Bounds.Height
   $waterfall.Stretch='Fill'
   $x=if ($onLeft) { $screen.Bounds.Left-$left } else { $screen.Bounds.Right-$left-$waterfall.Width }
@@ -134,7 +134,7 @@ function Begin-Bath {
   $targetX=if ($onLeft) { $x } else { $x+$waterfall.Width-$bird.Width }
   $targetX=[Math]::Max(0,[Math]::Min($window.Width-$bird.Width,$targetX))
   $actorX=$targetX
-  $bathY=$y+$script:random.Next(15,[Math]::Max(16,[int]($waterfall.Height-$bird.Height-15)))
+  $bathY=$y+$script:desktopContext.Random.Next(15,[Math]::Max(16,[int]($waterfall.Height-$bird.Height-15)))
   $script:bath=[pscustomobject]@{ X=$targetX; Y=$bathY; Born=0.0; Stage='approach'; Mirror=$(if ($onLeft) { -1 } else { 1 }); WaterX=$x; WaterY=$y; ActorX=$actorX; ExitX=$(if ($onLeft) { $targetX+$bird.Width*1.8 } else { $targetX-$bird.Width*1.8 }); Entries=0 }
   Show-State 'washing' ''; $nest.Visibility='Collapsed'; $script:cursorVisit=$null; $script:birdRuntime.StateUntil=[datetime]::MaxValue
   Reset-BathFishEvents
@@ -166,7 +166,7 @@ function Add-PetCloud([string]$kind,[double]$seconds=3) {
   $old=@($script:clouds.ToArray() | Where-Object Kind -eq $kind) | Select-Object -First 1
   if ($old) {
     # Extend the existing effect without replacing a visible sprite with zero opacity.
-    $old.Lifetime=$script:animationClock.ElapsedMilliseconds-$old.Born+3000
+    $old.Lifetime=$script:desktopContext.Clock.ElapsedMilliseconds-$old.Born+3000
     if ($kind -eq 'Hearts') { $script:heartBursts++ }
     return
   }
@@ -178,7 +178,7 @@ function Add-PetCloud([string]$kind,[double]$seconds=3) {
   $part=New-PetImage $frames[0] $sprite.Width $sprite.Height; Set-Position $part 0 0; $element.Children.Add($part) | Out-Null
   $canvas.Children.Add($element) | Out-Null; [System.Windows.Controls.Panel]::SetZIndex($element,12)
   Set-Position $element ([System.Windows.Controls.Canvas]::GetLeft($bird)+($bird.Width-$element.Width)/2) ([System.Windows.Controls.Canvas]::GetTop($bird)-$element.Height*.65)
-  $script:clouds.Add([pscustomobject]@{ Element=$element; Frames=$frames; Born=$script:animationClock.ElapsedMilliseconds; Lifetime=3000; Phase=0; Kind=$kind })
+  $script:clouds.Add([pscustomobject]@{ Element=$element; Frames=$frames; Born=$script:desktopContext.Clock.ElapsedMilliseconds; Lifetime=3000; Phase=0; Kind=$kind })
   if ($kind -eq 'Hearts') { $script:heartBursts++ }
 }
 
@@ -186,7 +186,7 @@ function Give-Lavender {
   if ($script:birdRuntime.State -eq 'resting') { return }
   if ($script:gift) { $canvas.Children.Remove($script:gift.Element) }
   $element=New-PetImage $script:lavenderFrames[0] 225 315
-  $x=$script:random.Next(35,[Math]::Max(36,[int]$window.Width-260)); $y=$script:random.Next(90,[Math]::Max(91,[int]$window.Height-350))
+  $x=$script:desktopContext.Random.Next(35,[Math]::Max(36,[int]$window.Width-260)); $y=$script:desktopContext.Random.Next(90,[Math]::Max(91,[int]$window.Height-350))
   $safe=Get-SafeFlightTarget ($x-$bird.Width*.35) ($y-$bird.Height*.3); $x=[Math]::Min($window.Width-225,$safe[0]+$bird.Width*.35); $y=[Math]::Min($window.Height-315,$safe[1]+$bird.Height*.3)
   $script:gift=[pscustomobject]@{ Element=$element; X=[double]$x; Y=[double]$y }
   $canvas.Children.Add($element) | Out-Null; Set-Position $element $x $y
@@ -202,10 +202,10 @@ function Start-NaturePlay([string]$kind) {
     $source=if ($kind -eq 'Butterflies') { $script:butterflyPalettes[$i%4][0] } else { $script:leafFrames[$i%6] }
     $element=New-PetImage $source 42 42; $element.RenderTransformOrigin=[System.Windows.Point]::new(0.5,0.5); $element.RenderTransform=[System.Windows.Media.RotateTransform]::new(0)
     $spawn=New-EdgeFlight 42
-    $x=if ($kind -eq 'Butterflies') { $spawn.X } else { $script:random.Next(10,[Math]::Max(11,[int]$window.Width-60)) }
+    $x=if ($kind -eq 'Butterflies') { $spawn.X } else { $script:desktopContext.Random.Next(10,[Math]::Max(11,[int]$window.Width-60)) }
     $y=if ($kind -eq 'Butterflies') { $spawn.Y } else { -45.0-$i*40 }
     $canvas.Children.Add($element) | Out-Null
-    $actor=[pscustomobject]@{ Element=$element; X=[double]$x; Y=[double]$y; Kind=$kind; Born=$script:animationClock.ElapsedMilliseconds; Phase=$i*1.3; ColorIndex=$i%4; VX=$spawn.VX; VY=$spawn.VY; Edge=$spawn.Edge; Bounds=$spawn.Bounds }
+    $actor=[pscustomobject]@{ Element=$element; X=[double]$x; Y=[double]$y; Kind=$kind; Born=$script:desktopContext.Clock.ElapsedMilliseconds; Phase=$i*1.3; ColorIndex=$i%4; VX=$spawn.VX; VY=$spawn.VY; Edge=$spawn.Edge; Bounds=$spawn.Bounds }
     $script:playSprites.Add($actor);Register-DraggableItem $actor $kind
   }
   if (-not $script:spiderActive -and $web.Visibility -ne 'Visible') { $nest.Visibility='Collapsed'; Show-State 'playing' '*'; $script:birdRuntime.HoverUntil=[datetime]::MinValue }
@@ -216,7 +216,7 @@ function Start-CursorVisit([double]$x,[double]$y) {
   $radius=[Math]::Max(70,$bird.Width*0.6)
   $cx=[Math]::Max($radius+$bird.Width/2,[Math]::Min($window.Width-$radius-$bird.Width/2,$x))
   $cy=[Math]::Max($radius+$bird.Height/2,[Math]::Min($window.Height-$radius-$bird.Height/2,$y))
-  $script:cursorVisit=[pscustomobject]@{ X=$cx; Y=$cy; Radius=$radius; Angle=0.0; Stage='approach'; Born=$script:animationClock.ElapsedMilliseconds }
+  $script:cursorVisit=[pscustomobject]@{ X=$cx; Y=$cy; Radius=$radius; Angle=0.0; Stage='approach'; Born=$script:desktopContext.Clock.ElapsedMilliseconds }
   $script:birdRuntime.HoverUntil=[datetime]::MinValue
 }
 
@@ -268,8 +268,8 @@ function Get-PetSpeed {
   if ($script:foodItems.Count -gt 0 -or $script:gift) { return 792.0 }
   if ($script:playSprites.Count -gt 0 -or $script:cursorVisit -or $script:birdRuntime.State -eq 'washing') { return 396.0 }
   if ((Get-Date) -ge $script:nextSpeedChange) {
-    $script:idleSpeed=@(396.0,264.0,198.0)[$script:random.Next(3)]
-    $script:nextSpeedChange=(Get-Date).AddSeconds(8+$script:random.Next(8))
+    $script:idleSpeed=@(396.0,264.0,198.0)[$script:desktopContext.Random.Next(3)]
+    $script:nextSpeedChange=(Get-Date).AddSeconds(8+$script:desktopContext.Random.Next(8))
   }
   return $script:idleSpeed
 }
@@ -339,10 +339,10 @@ function Start-InteractionTest {
         Set-Position $bird ([Math]::Max(0,[Math]::Min($window.Width-$bird.Width,$p.X-$left-$bird.Width/2))) ([Math]::Max(0,[Math]::Min($window.Height-$bird.Height,$p.Y-$top-$bird.Height/2)))
         $script:testEndStep=11
       }
-      7 { if ($script:cursorVisit) { throw 'Cursor was not reached.' }; Save-PrototypeScene 'preview-cursor-follow'; Start-Waterfall; $script:bath.Stage='splash'; $script:bath.Born=$script:animationClock.ElapsedMilliseconds }
-      8 { if ($script:bathActor.Visibility -ne 'Visible') { throw 'Bathing animation is missing.' }; Save-PrototypeScene 'preview-waterfall'; $script:bath.Born=$script:animationClock.ElapsedMilliseconds-30100 }
-      9 { if ($script:bath -or $bird.Opacity -ne 1) { throw 'Bath did not restore the bird.' }; Start-Waterfall; $script:bath.Mirror=-1; $script:bath.Stage='splash'; $script:bath.Born=$script:animationClock.ElapsedMilliseconds }
-      10 { if ($script:bathActor.RenderTransform.ScaleX -ne -1) { throw 'Bath mirroring failed.' }; Save-PrototypeScene 'preview-waterfall-mirrored'; $script:bath.Born=$script:animationClock.ElapsedMilliseconds-30100 }
+      7 { if ($script:cursorVisit) { throw 'Cursor was not reached.' }; Save-PrototypeScene 'preview-cursor-follow'; Start-Waterfall; $script:bath.Stage='splash'; $script:bath.Born=$script:desktopContext.Clock.ElapsedMilliseconds }
+      8 { if ($script:bathActor.Visibility -ne 'Visible') { throw 'Bathing animation is missing.' }; Save-PrototypeScene 'preview-waterfall'; $script:bath.Born=$script:desktopContext.Clock.ElapsedMilliseconds-30100 }
+      9 { if ($script:bath -or $bird.Opacity -ne 1) { throw 'Bath did not restore the bird.' }; Start-Waterfall; $script:bath.Mirror=-1; $script:bath.Stage='splash'; $script:bath.Born=$script:desktopContext.Clock.ElapsedMilliseconds }
+      10 { if ($script:bathActor.RenderTransform.ScaleX -ne -1) { throw 'Bath mirroring failed.' }; Save-PrototypeScene 'preview-waterfall-mirrored'; $script:bath.Born=$script:desktopContext.Clock.ElapsedMilliseconds-30100 }
     }
     if ($script:testStep -eq $script:testEndStep) {
         if ($trayMenu.ImageScalingSize.Width -ne 16) { throw 'Compact tray menu is missing.' }

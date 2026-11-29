@@ -19,11 +19,11 @@ function Test-FoxCore {
  Reset-FoxTestFloor;$f=$script:fox;$width=$script:foxImage.Width;$height=$script:foxImage.Height
  $script:foxDragPointerTest=[Windows.Point]::new($f.X+40,$f.Y+60)
  $e=[Windows.Input.MouseButtonEventArgs]::new([Windows.Input.Mouse]::PrimaryDevice,[Environment]::TickCount,[Windows.Input.MouseButton]::Left);$e.RoutedEvent=[Windows.UIElement]::PreviewMouseLeftButtonDownEvent;$script:foxImage.RaiseEvent($e)
- Update-FoxPose $script:animationClock.Elapsed.TotalMilliseconds
+ Update-FoxPose $script:desktopContext.Clock.Elapsed.TotalMilliseconds
  Assert-Refinement ($script:foxImage.Opacity -eq 1 -and $script:foxCarryImage.Visibility -ne 'Visible') 'A normal click activated the held pose.'
  $script:foxDragPointerTest=[Windows.Point]::new($f.X+70,$f.Y-120);Move-FoxDrag $null
  Assert-Refinement ($f.Dragging -and $script:foxImage.Opacity -eq 0 -and $script:foxCarryImage.Visibility -eq 'Visible') 'A drag did not activate scruff holding.'
- $x=$f.X;$y=$f.Y;$now=$script:animationClock.Elapsed.TotalMilliseconds;$first=$script:foxCarryImage.Source
+ $x=$f.X;$y=$f.Y;$now=$script:desktopContext.Clock.Elapsed.TotalMilliseconds;$first=$script:foxCarryImage.Source
  Update-FoxPose ($now+230)
  Assert-Refinement ($script:foxCarryImage.Source -ne $first -and $f.X -eq $x -and $f.Y -eq $y -and $script:foxImage.Width -eq $width -and $script:foxImage.Height -eq $height) 'Held animation changed physics or failed to advance.'
  $f.Facing=-1;Update-FoxPose ($now+340)

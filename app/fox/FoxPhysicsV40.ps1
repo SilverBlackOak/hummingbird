@@ -44,8 +44,8 @@ function Start-FoxJump([double]$targetX=[double]::NaN,[double]$ground=[double]::
  # Only short local hops. A distant route is rejected, never shortened into an invisible platform.
  if([double]::IsNaN($targetX) -and [double]::IsNaN($ground)){
   $windows=@($script:foxSupports | Where-Object {$_.Kind -eq 'window' -and [Math]::Abs($_.Ground-$f.Ground) -le $heightLimit -and $_.X0 -le $f.X+$limit -and $_.X1-$script:foxImage.Width -ge $f.X-$limit})
-  if($windows.Count -and $script:random.NextDouble() -lt .35){
-   $destination=$windows[$script:random.Next($windows.Count)]
+  if($windows.Count -and $script:desktopContext.Random.NextDouble() -lt .35){
+   $destination=$windows[$script:desktopContext.Random.Next($windows.Count)]
    $ground=$destination.Ground;$targetX=[Math]::Max($destination.X0,[Math]::Min($destination.X1-$script:foxImage.Width,$f.X))
   }
  }
@@ -95,7 +95,7 @@ function Move-FoxDragPhysics($ignoredCachedPoint){
  $x=$pointer.X-$f.Offset.X;$y=$pointer.Y-$f.Offset.Y
  $press=if($f.DragPressPointer){$f.DragPressPointer}else{[Windows.Point]::new($f.X+$f.Offset.X,$f.Y+$f.Offset.Y)}
  $moved=[Math]::Abs($pointer.X-$press.X) -ge [Windows.SystemParameters]::MinimumHorizontalDragDistance -or [Math]::Abs($pointer.Y-$press.Y) -ge [Windows.SystemParameters]::MinimumVerticalDragDistance
- $hold=-not $f.Jump -and $f.FlightPhase -ne 'landing' -and $script:animationClock.Elapsed.TotalMilliseconds-$f.PressAt -ge 500
+ $hold=-not $f.Jump -and $f.FlightPhase -ne 'landing' -and $script:desktopContext.Clock.Elapsed.TotalMilliseconds-$f.PressAt -ge 500
  if(-not $f.Dragging -and ($moved -or $hold)){
   # An airborne fox can move after the press. Grab its current root, not its old root.
   $x=$f.X+$pointer.X-$press.X;$y=$f.Y+$pointer.Y-$press.Y
@@ -120,7 +120,7 @@ function End-FoxDragPhysics {
   $rest=$f.Rest;$f.Jump=$null;$f.Route=$null;$f.CursorVisit=$null
   $f.Velocity=0;$f.TravelSpeed=0;$f.TargetX=$f.X;$f.WalkDisplayX=$f.X;$f.WalkRenderedPose=$null
   $f.WalkStopPhase=$null;$f.WalkStopX=$f.X;$f.WalkSavedTarget=$null;$f.WalkAfter=$null;$f.WalkMode='travel'
-  $f.NextCursor=$script:animationClock.Elapsed.TotalMilliseconds+20000
+  $f.NextCursor=$script:desktopContext.Clock.Elapsed.TotalMilliseconds+20000
   $f.PendingAction=[pscustomobject]@{Action='idle';Seconds=2}
   Update-FoxSupports $true;Start-FoxFlightV40 0 0
   if($rest){$f.PendingAction=[pscustomobject]@{Action='rest';Seconds=0}}
