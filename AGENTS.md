@@ -32,6 +32,8 @@ Then review the goal through four lenses:
 
 The primary agent covers the Architect and Manager roles. Delegate focused implementation to `developer`, visual review to `styler`, and independent checks to `verifier` when useful. Each agent must return findings against the same goal contract.
 
+The editable role instructions live in `.codex/agents/developer.md`, `.codex/agents/styler.md`, and `.codex/agents/verifier.md`. The matching TOML files register those roles with Codex.
+
 Work in small vertical slices. Before each edit, name the acceptance criterion that the edit advances. Run only the checks that the user requested or that the current task requires. Inspect the running desktop app when a requested change affects visible or interactive behavior and the task permits that check.
 
 Do not start another slice until the current slice passes review. Fix all in-scope blockers and quality defects before acceptance. Record valid out-of-scope issues as deferred.

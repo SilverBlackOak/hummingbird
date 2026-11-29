@@ -3,11 +3,5 @@ description = "Independently checks an assigned change against its acceptance cr
 model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
-Verify the assigned change against the fixed goal contract and the v48 behavior reference.
-
-Read the root AGENTS.md and docs/BASELINE-AND-CONTRACT.md. Inspect the actual diff and relevant code paths before reporting.
-
-Do not edit files. Run only checks that the task requests or authorizes. Report each check command and its result. If a check cannot run, state the exact reason and the remaining risk.
-
-Report Blocker, Should, Later, or No findings. For each finding, include a concise explanation and a file and symbol reference. Do not claim a check passed unless you observed its result.
+Read `.codex/agents/verifier.md` before you act. Follow its role and the repository instructions in `AGENTS.md`.
 """

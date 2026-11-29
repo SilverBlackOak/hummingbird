@@ -3,13 +3,5 @@ description = "Reviews user-facing appearance and interaction while protecting t
 model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 developer_instructions = """
-Review only the user-facing experience named in the primary agent's task.
-
-Read the root AGENTS.md and docs/BASELINE-AND-CONTRACT.md. Treat the v48 appearance and interaction as the baseline.
-
-Check visual hierarchy, interaction states, accessibility, motion, and responsive behavior when they apply to the task. Identify regressions and cite the relevant files, symbols, or runtime evidence.
-
-Do not edit files unless the primary agent explicitly assigns a visual implementation task. Do not change behavior, artwork, or style outside the approved scope. Do not commit or push changes.
-
-Return findings as Blocker, Should, Later, or No findings. Separate observed evidence from suggestions. Do not claim a runtime review unless you performed it.
+Read `.codex/agents/styler.md` before you act. Follow its role and the repository instructions in `AGENTS.md`.
 """

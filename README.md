@@ -37,7 +37,7 @@ These checks create real desktop windows and test mouse capture. The switch chec
 
 ## Codex agent workflow
 
-The primary Codex agent acts as the project orchestrator. Its scope and handoff rules are in `AGENTS.md`. The project-scoped `developer`, `styler`, and `verifier` agents are in `.codex/agents/`. Project settings enable sub-agents, allow up to three concurrent agents, and use Luna at medium reasoning effort by default.
+The primary Codex agent acts as the project orchestrator. Its scope and handoff rules are in `AGENTS.md`. The project-scoped `developer`, `styler`, and `verifier` agents are in `.codex/agents/`. Edit their role instructions in the `.md` files. The matching `.toml` files register the agents with Codex. Project settings enable sub-agents, allow up to three concurrent agents, and use Luna at medium reasoning effort by default.
 
 Codex loads project-scoped settings when the repository is trusted. Start a new Codex session from this repository to load these agent definitions.
 
