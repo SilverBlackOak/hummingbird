@@ -1,0 +1,39 @@
+﻿$script:foxV47Core=${function:Test-FoxCore}
+function Test-FoxCore {
+ & $script:foxV47Core
+ foreach($coat in @('Silver','Ivory','Orange','Crimson','Teal')){
+  $frames=Get-FoxRoarFrames $coat;$master=Get-FoxCycleBytes (Get-FoxFrames $coat).idle[0]
+  Assert-Refinement ($frames.Count -eq 14 -and $frames[0] -eq (Get-FoxFrames $coat).idle[0] -and $frames[-1] -eq $frames[0]) 'Roar has missing frames or mismatched neutral endpoints.'
+  foreach($frame in $frames){$p=Get-FoxCycleBytes $frame;Assert-Refinement ([FoxWalkV34]::Opaque($p) -and [FoxWalkV34]::InPalette($p,$master) -and [FoxWalkV34]::Components($p) -eq 1) 'Roar has alpha, palette, or connectivity defects.'}
+ }
+ Assert-Refinement ((Get-FoxNoteSprites).Count -eq 6) 'Note symbols missing.'
+ Set-FoxAppearance 1 'Silver' 'Crystal';Reset-FoxTestFloor;$f=$script:fox;$f.Grounded=$true;$f.Facing=1;Clear-FoxRoarNotes
+ Set-FoxAction 'roar';$born=$f.Born;$x=$f.X;$y=$f.Y
+ Update-FoxPose ($born+600)
+ Assert-Refinement ($script:foxRoarNotes.Count -eq 0) 'Closed mouth emitted a note.'
+ Update-FoxPose ($born+710)
+ Assert-Refinement ($script:foxRoarNotes.Count -eq 1) 'Open mouth did not emit the first note.'
+ $n=$script:foxRoarNotes[0];$startY=[Windows.Controls.Canvas]::GetTop($n.Image);$scale=$script:foxImage.Width/256
+ Assert-Refinement ([Math]::Abs($n.MouthX-($x+$script:foxRoarMouth[5][0]*$scale)) -lt .001 -and [Math]::Abs($n.MouthY-($y+$script:foxRoarMouth[5][1]*$scale)) -lt .001) 'Note did not originate at the mouth.'
+ Update-FoxPose ($born+1100)
+ Assert-Refinement ($script:foxRoarNotes.Count -eq 2 -and $script:foxRoarNotes[1].Symbol -ne $n.Symbol) 'Notes are not emitted sequentially with randomized symbols.'
+ Assert-Refinement ([Windows.Controls.Canvas]::GetTop($n.Image) -lt $startY -and $n.Image.Opacity -gt 0 -and $n.Image.Opacity -lt 1) ('Note does not float and fade: startY='+$startY+' y='+[Windows.Controls.Canvas]::GetTop($n.Image)+' opacity='+$n.Image.Opacity+' born='+$n.Born+' now='+($born+1100))
+ Save-FoxDetailPreview $script:foxWindow 'DesktopCompanions_v47-roar-notes'
+ $last=$script:foxRoarNotes[-1].Born;Update-FoxPose ($born+1600)
+ Assert-Refinement ($script:foxRoarNotes[-1].Born -eq $last) 'Closing mouth emitted another note.'
+ $f.Facing=-1;Emit-FoxRoarNote 7 ($born+1650);$leftNote=$script:foxRoarNotes[-1]
+ Assert-Refinement ([Math]::Abs($leftNote.MouthX-($x+$script:foxImage.Width-$script:foxRoarMouth[7][0]*$scale)) -lt .001 -and $leftNote.Facing -eq -1) 'Left-facing note is not anchored to the mirrored mouth.'
+ Update-FoxRoarNotes ($born+5000);Assert-Refinement ($script:foxRoarNotes.Count -eq 0) 'Expired particles remain in the canvas.'
+ Assert-Refinement ($f.X -eq $x -and $f.Y -eq $y) 'Roar shifted the physical root.'
+ $f.PauseUntil=$born+3000;Update-FoxPose ($born+800);Assert-Refinement ($script:foxRoarNotes.Count -eq 0) 'Paused roar emitted notes.';$f.PauseUntil=0
+ Set-FoxAction 'idle' 2;Assert-Refinement ($f.LastPose -eq $f.Poses.idle[0]) 'Roar completion retained a raised/open-mouth pose.'
+ Reset-FoxTestFloor;Start-FoxJump ($f.X+20) $f.Ground;Set-FoxAction 'roar'
+ Assert-Refinement ($f.Jump -and $f.Action -eq 'jump' -and $f.PendingAction.Action -eq 'roar') 'Roar interrupted airborne motion.'
+ Emit-FoxRoarNote 7 ($born+6000);Assert-Refinement ($script:foxRoarNotes.Count -eq 0) 'Airborne fox emitted a roar note.'
+ $f.Jump=$null;$f.FlightPhase='grounded';$f.PendingAction=$null;Reset-FoxTestFloor
+ $savedRandom=$script:random;$script:random=[Random]::new(47);$selected=$false
+ foreach($i in 0..99){Reset-FoxTestFloor;$f.NextRoar=0;Choose-FoxActivity;if($f.Action -eq 'roar'){$selected=$true;break}}
+ $script:random=$savedRandom;Assert-Refinement $selected 'Roar cannot be randomly selected.'
+ $f.Jump=$null;$f.FlightPhase='grounded';$f.PendingAction=$null;Reset-FoxTestFloor;Clear-FoxRoarNotes
+ [Console]::WriteLine('PASS: fourteen reference roar frames in five locked palettes; six note symbols; mouth-open emission, sequential random selection, mouth anchoring in both headings, float/fade/expiry, fixed root, pause suppression, airborne queueing and random activity selection.')
+}

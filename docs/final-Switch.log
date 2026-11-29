@@ -1,0 +1,23 @@
+PASS: real WPF capture, fast drag, drop through landing/resumption, idle rendering, stationary airborne hold, and airborne grab preserve root continuity.
+PASS: native short local hop reaches a nearby window surface during click pause and queues idle until landing.
+PASS: walking/tail chase absent from active frames; protected art/menu identity in five coats; direct, random, stopping and queued walking requests cannot restore walking.
+PASS: eight held frames in five exact palettes, binary alpha, connected Crystal/Retro bodies, click-versus-drag gating, live frame advance, fixed collision size/root, mirrored held pose, and immediate continuous release.
+PASS: fourteen reference roar frames in five locked palettes; six note symbols; mouth-open emission, sequential random selection, mouth anchoring in both headings, float/fade/expiry, fixed root, pause suppression, airborne queueing and random activity selection.
+PASS: five-coat chronological mouth close/head lower/default recovery, exact default bitmap, 1.2-second idle hold, stable root and no recovery emissions.
+PASS: native paused fox is grounded in a balanced stand with unchanged size and heading.
+PASS: native appearance apply, live run/cadence, menu pause, persistent sleep, runtime render.
+PASS: fox-to-hummingbird Confirm requests safe replacement.
+Companion exit 42
+PASS: replaced pet restored all confirmed Hummingbird settings.
+PASS: native hummingbird-to-fox Confirm requests safe replacement.
+Companion exit 42
+PASS: replaced pet restored all confirmed Fox settings.
+PASS: real WPF capture, fast drag, drop through landing/resumption, idle rendering, stationary airborne hold, and airborne grab preserve root continuity.
+PASS: native short local hop reaches a nearby window surface during click pause and queues idle until landing.
+PASS: walking/tail chase absent from active frames; protected art/menu identity in five coats; direct, random, stopping and queued walking requests cannot restore walking.
+PASS: eight held frames in five exact palettes, binary alpha, connected Crystal/Retro bodies, click-versus-drag gating, live frame advance, fixed collision size/root, mirrored held pose, and immediate continuous release.
+PASS: fourteen reference roar frames in five locked palettes; six note symbols; mouth-open emission, sequential random selection, mouth anchoring in both headings, float/fade/expiry, fixed root, pause suppression, airborne queueing and random activity selection.
+PASS: five-coat chronological mouth close/head lower/default recovery, exact default bitmap, 1.2-second idle hold, stable root and no recovery emissions.
+PASS: native paused fox is grounded in a balanced stand with unchanged size and heading.
+PASS: native appearance apply, live run/cadence, menu pause, persistent sleep, runtime render.
+Companion exit 0

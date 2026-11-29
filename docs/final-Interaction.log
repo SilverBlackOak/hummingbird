@@ -1,0 +1,21 @@
+PASS: name, size, palette, flight mode and style are editable; all bird states use the selected renderer.
+PASS: appearance handlers, mode switching, compact menu, fade envelope, three speed tiers, monitor gaps, negative origins and display removal.
+PASS: bird flees spiders on either side, moves away immediately, and uses a screen-safe edge escape.
+PASS: enlarged themed text, four animated flower choices, six animated flies, four inward entrances, fly evasion and head-first butterfly rotation.
+PASS: narrower eight-frame waterfall, at most two fish, both jump directions, proximity detection, scared flashing escape and cleanup.
+PASS: branch sleep/reverse wake, preen, sunbathe, five-second shake dry, and flapping nectar.
+PASS: forty-percent bee arrival, four sides, animated wings, waiting, fair chase outcomes, nectar return, scared flashing, pollination, garden ownership, pause and Rest cleanup.
+PASS: all seven routed item drags, transformed hit bounds, screen-safe drops, fish arc rebase, capture loss, removal, held lifetime and Rest cleanup.
+PASS: retro animal chooser, available fox choice, all settings reopen, live picture refresh, native keyboard selectors, cancel without changes, stacked small-screen layout and reachable Confirm.
+PASS: animated nectar holds for five seconds; right-click holds the position for three seconds.
+PASS (size 120.8): 15 appearance combinations and existing behaviors; Active startup; pursuit 300 versus spider 360; click reversal; red pulsing bird and lightning; counterattack 792; 16 random feathers; spider fade and cleanup; normal web capture.
+PASS: live Bumblebee drag held 2.2 seconds, animation continued and behavior resumed.
+PASS: live Fish drag held 2.2 seconds, animation continued and behavior resumed.
+PASS: live Leaves drag held 2.2 seconds, animation continued and behavior resumed.
+PASS: live Flies drag held 2.2 seconds, animation continued and behavior resumed.
+PASS: live Fruit drag held 2.2 seconds, animation continued and behavior resumed.
+PASS: live Berries drag held 2.2 seconds, animation continued and behavior resumed.
+PASS: live Butterflies drag held 2.2 seconds, animation continued and behavior resumed.
+PASS: real-timer entrance, waiting, bird chase and five-second nectar return; annoyed bee chase, return, four-second pollination, departure; screen containment throughout both encounters.
+PASS: twelve transparent growth frames, corner placement, fast approach, three distinct nectar visits of at least three seconds, and departure.
+Companion exit 0

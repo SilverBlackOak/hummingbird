@@ -1,0 +1,21 @@
+# Work log
+
+## 2026-11-29
+
+- Reviewed the original prototype and selected v48 behavior as the reference.
+- Confirmed the v48 executable payload matched the corresponding 131 source files and that its SHA-256 matched the release note.
+- Reorganized the source into desktop, session, bird, fox, UI, asset, and test areas.
+- Replaced overlapping fox function definitions with distinct implementation names. A static scan found no duplicate fox function names.
+- Added a Windows launcher and build script.
+- The packaged fox-to-hummingbird-to-fox switch check passed. The packaged hummingbird interaction suite passed, including seven live draggable item types, bee encounters, and garden growth.
+- Checked seven visual captures. The chooser, settings views, fox held pose, and roar return matched the reference captures byte for byte. Sleep captures changed in the animated sleep-letter region.
+- Organized the original prototype files by type. Moved historical fox versions under `HistoricalVersions` and categorized each version's artifacts.
+- Removed loose old executables and temporary recovery archives from the original prototype folder.
+
+## Open work
+
+- Separate shared runtime state from the two animal controllers.
+- Investigate the intermittent one-pixel butterfly drag assertion from an earlier baseline run. A later focused run passed.
+- Validate mixed-DPI and multi-monitor behavior on physical displays.
+- Decide and implement preference persistence.
+- Make clean, reproducible build output and record its checksum.
