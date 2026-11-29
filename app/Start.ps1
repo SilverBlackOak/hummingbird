@@ -31,6 +31,7 @@ $script:root = $PSScriptRoot
 . (Join-Path $script:root 'fox/FoxArtV34.ps1')
 . (Join-Path $script:root 'ui/FoxMenu.ps1')
 . (Join-Path $script:root 'fox/FoxRuntime.ps1')
+. (Join-Path $script:root 'fox/FoxWorld.ps1')
 . (Join-Path $script:root 'fox/FoxAutonomy.ps1')
 . (Join-Path $script:root 'fox/FoxMotionV30.ps1')
 . (Join-Path $script:root 'fox/FoxMotionV34.ps1')

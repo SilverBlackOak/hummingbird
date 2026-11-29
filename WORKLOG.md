@@ -37,6 +37,9 @@
 - Removed loose old executables and temporary recovery archives from the original prototype folder.
 
 - Grouped Fox support snapshots and the optional surface-test fixture under `foxWorldRuntime`. Preserved initialization resets, the difference between live surface discovery and an injected empty fixture, support ordering, and physics behavior. PowerShell parse, packaged build, `-FoxTest`, and `-SwitchTest` passed; searches found no remaining loose support globals. Architect, Designer, Coder, and Manager reviews accepted the slice.
+- Moved Fox window discovery, support caching, and foot-height geometry into `app/fox/FoxWorld.ps1`. Kept display updates and movement rules in their existing files.
+- PowerShell parse, packaged build, `-FoxTest`, and `-SwitchTest` passed. Architect, Designer, Coder, and Manager accepted this slice.
+
 ## Open work
 
 - Continue separating controller lifecycles and feature state from shared script scope; preserve fox actions and rendering during migration.
