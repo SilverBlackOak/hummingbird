@@ -2,6 +2,8 @@
 
 ## 2026-11-29
 
+- Added project-level Codex orchestration instructions and custom `developer`, `styler`, and `verifier` agents. Set Luna at medium reasoning effort and a three-agent concurrency limit.
+- Added README guidance for loading the project-scoped workflow in a trusted Codex session.
 - Reviewed the original prototype and selected v48 behavior as the reference.
 - Confirmed the v48 executable payload matched the corresponding 131 source files and that its SHA-256 matched the release note.
 - Reorganized the source into desktop, session, bird, fox, UI, asset, and test areas.

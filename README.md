@@ -35,6 +35,12 @@ These checks create real desktop windows and test mouse capture. The switch chec
 - `build` contains the standalone launcher and build script.
 - `docs` records the v48 behavior contract, current validation results, and visual comparisons.
 
+## Codex agent workflow
+
+The primary Codex agent acts as the project orchestrator. Its scope and handoff rules are in `AGENTS.md`. The project-scoped `developer`, `styler`, and `verifier` agents are in `.codex/agents/`. Project settings enable sub-agents, allow up to three concurrent agents, and use Luna at medium reasoning effort by default.
+
+Codex loads project-scoped settings when the repository is trusted. Start a new Codex session from this repository to load these agent definitions.
+
 ## Baseline and scope
 
 The starting behavior reference is `DesktopCompanions_v48.exe`, SHA-256 `1A74E518CB257BF56D61B675E988ED9976CF57C00A06255BFF7C45D3B3B96A76`. The reference executable and historical recovery archives were removed from the original prototype folder during cleanup. The app source and assets in this repository are the working baseline. The release notes and test logs record source-to-release validation performed before cleanup.
