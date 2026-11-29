@@ -14,11 +14,11 @@ function Get-FoxFramesArtV33([string]$color){
  };return $script:foxV33Frames[$color]
 }
 function Get-FoxWalkFrameV33([double]$phase){
- $bytes=[FoxWalkV33]::Walk($script:foxV33Models[$script:palette],$phase)
- $key=$script:palette+'-'+[FoxWalkV33]::PixelKey($bytes)
+ $bytes=[FoxWalkV33]::Walk($script:foxV33Models[$script:companionSettings.Palette],$phase)
+ $key=$script:companionSettings.Palette+'-'+[FoxWalkV33]::PixelKey($bytes)
  if(-not $script:foxV33Live.ContainsKey($key)){
   if($script:foxV33Live.Count -gt 256){foreach($old in $script:foxV33Live.Values){$script:foxV30Corrected.Remove($old)|Out-Null};$script:foxV33Live.Clear();$script:foxStyled.Clear()}
-  $frame=New-FoxV30Bitmap $bytes;$script:foxFrameColors[$frame.GetHashCode()]=$script:palette
+  $frame=New-FoxV30Bitmap $bytes;$script:foxFrameColors[$frame.GetHashCode()]=$script:companionSettings.Palette
   $script:foxV33Live[$key]=$frame;$script:foxV30Corrected.Add($frame)|Out-Null
  };return $script:foxV33Live[$key]
 }

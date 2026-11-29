@@ -45,8 +45,8 @@ function Initialize-BranchRoutines {
       sunbathe=@($all[16],$all[17],$all[18],$all[19],$all[20],$all[20],$all[20],$all[21],$all[21],$all[22],$all[23],$all[23])
     }
   }
-  $script:restSprite=$script:branchPoses[$script:palette].neutral
-  $script:sleepSprite=$script:branchPoses[$script:palette].sleep[7]
+  $script:restSprite=$script:branchPoses[$script:companionSettings.Palette].neutral
+  $script:sleepSprite=$script:branchPoses[$script:companionSettings.Palette].sleep[7]
 }
 function Read-GroomingAtlas([string]$palette,$neutral){
   $file='Hummingbird_v9-grooming.png';$sheet=[Windows.Media.Imaging.BitmapImage]::new([Uri](Join-Path $script:root ('assets/'+$file)))
@@ -136,7 +136,7 @@ function Start-AnimatedNap([string]$location='random',[string]$groom='random'){
 function Get-SmoothPerchPose($frames,[double]$position,[string]$kind){
   $index=[int][Math]::Floor($position);$next=[Math]::Min($frames.Count-1,$index+1);$step=[int][Math]::Floor(($position-$index)*6)
   if($step -eq 0 -or $index -eq $next){return $frames[$index]}
-  $key=$script:palette+':'+$kind+':'+$index+':'+$step
+  $key=$script:companionSettings.Palette+':'+$kind+':'+$index+':'+$step
   if(-not $script:perchBlendCache.ContainsKey($key)){
     # Blend premultiplied pixels directly: ordinary overlay cross-fades dim opaque body pixels.
     $a=New-Object byte[] (256*256*4);$b=New-Object byte[] (256*256*4)
@@ -147,7 +147,7 @@ function Get-SmoothPerchPose($frames,[double]$position,[string]$kind){
 }
 function Get-BranchRoutinePose([long]$elapsed=$script:animationClock.ElapsedMilliseconds) {
   $routine=$script:branchRoutine; $age=[Math]::Max(0,$elapsed-$routine.Born)
-  $poses=$script:branchPoses[$script:palette]
+  $poses=$script:branchPoses[$script:companionSettings.Palette]
   switch($routine.Kind){
     'neutral' {return $poses.preen[0]}
     'sleep' {$position=if($routine.Waking){[Math]::Min(11,8+$age/240.0)}else{[Math]::Min(7,$age/260.0)};return Get-SmoothPerchPose $poses.sleep $position 'sleep'}
@@ -212,12 +212,12 @@ function Update-DryingDrops([double]$age){
 }
 function Get-NectarFlappingPose([int]$frameIndex) {
   $wing=$frameIndex%8; $tongue=[int][Math]::Floor(($script:animationClock.ElapsedMilliseconds-$script:nectarBorn)/90)%4
-  $key=$script:palette+':'+$wing+':'+$tongue
+  $key=$script:companionSettings.Palette+':'+$wing+':'+$tongue
   if(-not $script:nectarFlapCache.ContainsKey($key)){
     $visual=[Windows.Media.DrawingVisual]::new();$dc=$visual.RenderOpen()
-    $dc.DrawImage($script:directionFrames[$script:palette].Right[$wing],[Windows.Rect]::new(0,0,256,256))
+    $dc.DrawImage($script:directionFrames[$script:companionSettings.Palette].Right[$wing],[Windows.Rect]::new(0,0,256,256))
     if($tongue -in @(1,2)){
-      $source=[Windows.Media.Imaging.FormatConvertedBitmap]::new($script:directionFrames[$script:palette].Right[$wing],[Windows.Media.PixelFormats]::Bgra32,$null,0)
+      $source=[Windows.Media.Imaging.FormatConvertedBitmap]::new($script:directionFrames[$script:companionSettings.Palette].Right[$wing],[Windows.Media.PixelFormats]::Bgra32,$null,0)
       $pixels=New-Object byte[] (256*256*4);$source.CopyPixels($pixels,1024,0);$tip=[PetPixels]::Beak($pixels,256,256)
       $pen=[Windows.Media.Pen]::new([Windows.Media.Brushes]::HotPink,2)
       $dc.DrawLine($pen,[Windows.Point]::new($tip[0]-2,$tip[1]),[Windows.Point]::new($tip[0]+6*$tongue,$tip[1]))

@@ -221,9 +221,9 @@ function Initialize-Refinements {
   $script:washPoses=@{}
   foreach ($paletteName in @('Ruby-throated',"Anna's",'Rufous','Violet-crowned','Black-chinned')) { $script:washPoses[$paletteName]=Read-PoseAtlas 'bath-cycle-v4.png' 4 2 $paletteName }
   foreach ($paletteName in @('Ruby-throated',"Anna's",'Rufous','Violet-crowned','Black-chinned')) { $script:statePoses[$paletteName]=Read-PoseAtlas 'quiet-bath-poses.png' 4 2 $paletteName }
-  $script:sleepSprite=$script:statePoses[$script:palette][4]
-  $script:restSprite=$script:statePoses[$script:palette][5]
-  $script:bathFrames=@($script:washPoses[$script:palette])
+  $script:sleepSprite=$script:statePoses[$script:companionSettings.Palette][4]
+  $script:restSprite=$script:statePoses[$script:companionSettings.Palette][5]
+  $script:bathFrames=@($script:washPoses[$script:companionSettings.Palette])
   [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($bird,[System.Windows.Media.BitmapScalingMode]::HighQuality)
   [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($script:bathActor,[System.Windows.Media.BitmapScalingMode]::HighQuality)
   $script:bathActor.Width=$bird.Width; $script:bathActor.Height=$bird.Height
@@ -237,7 +237,7 @@ function Initialize-Refinements {
   foreach ($color in @('#EE8240','#66AFFF','#B889E9','#E89BBB')) { $script:butterflyPalettes+=,@((Tint-NatureSprite $script:butterflyFrames[0] $color),(Tint-NatureSprite $script:butterflyFrames[1] $color)) }
   $script:leafFrames=@(foreach ($color in @('#D44438','#EA7E26','#E7C443','#762D39','#F6A55E','#B58D63')) { Tint-NatureSprite (Get-PlaySprite 2 0) $color })
   $script:lastClick=[datetime]::MinValue; $script:doubleClick=$false; $script:restMenuState=$null
-  Set-PetAppearance $script:sizeIndex $script:palette
+  Set-PetAppearance $script:companionSettings.SizeIndex $script:companionSettings.Palette
 }
 
 function Tint-NatureSprite($source,[string]$hex) {
@@ -256,8 +256,8 @@ function Get-SleepPalette($source,[string]$palette) {
 }
 
 function Set-PetAppearance([int]$sizeIndex,[string]$paletteName) {
-  $script:sizeIndex=$sizeIndex; $script:palette=$paletteName; $script:petSize=@(120.8,181.6,241.6)[$sizeIndex]
-  $bird.Width=$script:petSize; $bird.Height=$script:petSize
+  $script:companionSettings.SizeIndex=$sizeIndex; $script:companionSettings.Palette=$paletteName; $script:companionSettings.PetSize=@(120.8,181.6,241.6)[$sizeIndex]
+  $bird.Width=$script:companionSettings.PetSize; $bird.Height=$script:companionSettings.PetSize
   $fit=($screens | ForEach-Object { [Math]::Min($_.Bounds.Width,$_.Bounds.Height) } | Measure-Object -Maximum).Maximum
   if ($bird.Width -gt $fit) { $bird.Width=$fit; $bird.Height=$fit }
   $script:sleepSprite=$script:statePoses[$paletteName][4]; $script:restSprite=$script:statePoses[$paletteName][5]; $script:bathFrames=@($script:washPoses[$paletteName])
@@ -285,10 +285,10 @@ function Add-RefinementMenus {
     $choices=if ($category -eq 'Size') { @('Small','Medium','Large') } else { @('Ruby-throated',"Anna's",'Rufous','Violet-crowned','Black-chinned') }
     for ($i=0;$i -lt $choices.Count;$i++) {
       $entry=[System.Windows.Controls.MenuItem]::new(); $entry.Header=$choices[$i]; $entry.Tag=[pscustomobject]@{ Category=$category; Index=$i; Value=$choices[$i] }
-      $entry.Add_Click({ param($sender,$eventArgs) if ($sender.Tag.Category -eq 'Size') { Set-PetAppearance $sender.Tag.Index $script:palette } else { Set-PetAppearance $script:sizeIndex $sender.Tag.Value } })
+      $entry.Add_Click({ param($sender,$eventArgs) if ($sender.Tag.Category -eq 'Size') { Set-PetAppearance $sender.Tag.Index $script:companionSettings.Palette } else { Set-PetAppearance $script:companionSettings.SizeIndex $sender.Tag.Value } })
       $context.Items.Add($entry) | Out-Null
       $trayEntry=[System.Windows.Forms.ToolStripMenuItem]::new($choices[$i]); $trayEntry.Tag=$entry.Tag
-      $trayEntry.Add_Click({ param($sender,$eventArgs) if ($sender.Tag.Category -eq 'Size') { Set-PetAppearance $sender.Tag.Index $script:palette } else { Set-PetAppearance $script:sizeIndex $sender.Tag.Value } })
+      $trayEntry.Add_Click({ param($sender,$eventArgs) if ($sender.Tag.Category -eq 'Size') { Set-PetAppearance $sender.Tag.Index $script:companionSettings.Palette } else { Set-PetAppearance $script:companionSettings.SizeIndex $sender.Tag.Value } })
       $trayCategory.DropDownItems.Add($trayEntry) | Out-Null
       if ($category -eq 'Color') {
         $preview=New-PetImage $script:paletteFrames[$choices[$i]][0] 40 40; $entry.Icon=$preview
@@ -373,13 +373,13 @@ function Update-BirdPose([int]$frameIndex) {
     $bird.Source=Get-NectarFlappingPose $frameIndex
     ([System.Windows.Media.ScaleTransform]$bird.RenderTransform).ScaleX=$script:nectarMirror
   }
-  else { $bird.Source=$script:directionFrames[$script:palette][$script:displayDirection][$frameIndex%8] }
+  else { $bird.Source=$script:directionFrames[$script:companionSettings.Palette][$script:displayDirection][$frameIndex%8] }
   if ($script:spiderPhase -in @('counter','feathered')) { $bird.Source=Get-RedBirdFrame $bird.Source }
   $bird.Source=Get-StyledBirdFrame $bird.Source
 }
 
 function Update-WindowAvoidance {
-  if ($script:flightMode -eq 'Active') { $script:activeRect=$null; return }
+  if ($script:companionSettings.FlightMode -eq 'Active') { $script:activeRect=$null; return }
   if ($SmokeTest -or (Get-Date) -lt $script:nextWindowPoll) { return }
   $script:nextWindowPoll=(Get-Date).AddMilliseconds(250)
   $handle=[OverlayNative]::GetForegroundWindow()
@@ -392,7 +392,7 @@ function Update-WindowAvoidance {
 function Get-SafeFlightTarget([double]$x,[double]$y) {
   $screenPoint=Get-ScreenPoint $x $y $bird.Width $bird.Height; $x=$screenPoint[0]; $y=$screenPoint[1]
   $rect=$script:activeRect
-  if (-not $rect -or $script:flightMode -eq 'Active' -or $script:state -eq 'washing') { return ,@($x,$y) }
+  if (-not $rect -or $script:companionSettings.FlightMode -eq 'Active' -or $script:state -eq 'washing') { return ,@($x,$y) }
   $blocked=[System.Windows.Rect]::new($rect.X-$bird.Width-6,$rect.Y-$bird.Height-6,$rect.Width+$bird.Width+12,$rect.Height+$bird.Height+12)
   if (-not $blocked.Contains([System.Windows.Point]::new($x,$y))) { return ,@($x,$y) }
   $candidates=@(@(($blocked.Left-1),$y),@(($blocked.Right+1),$y),@($x,($blocked.Top-1)),@($x,($blocked.Bottom+1)))
@@ -422,7 +422,7 @@ function Test-FlightSegment($rect,[double]$ax,[double]$ay,[double]$bx,[double]$b
 
 function Get-FlightWaypoint([double]$bx,[double]$by,[double]$x,[double]$y) {
   $safe=Get-SafeFlightTarget $x $y; $x=$safe[0]; $y=$safe[1]
-  if (-not $script:activeRect -or $script:flightMode -eq 'Active' -or $script:state -eq 'washing') { return ,@($x,$y) }
+  if (-not $script:activeRect -or $script:companionSettings.FlightMode -eq 'Active' -or $script:state -eq 'washing') { return ,@($x,$y) }
   $rect=$script:activeRect
   $blocked=[System.Windows.Rect]::new($rect.X-$bird.Width-6,$rect.Y-$bird.Height-6,$rect.Width+$bird.Width+12,$rect.Height+$bird.Height+12)
   if ($blocked.Contains([System.Windows.Point]::new($bx,$by))) {
@@ -442,22 +442,22 @@ function Get-FlightWaypoint([double]$bx,[double]$by,[double]$x,[double]$y) {
 function Assert-Refinement([bool]$condition,[string]$message) { if (-not $condition) { throw $message } }
 
 function Start-InteractionTest {
-  $script:testStep=0; $script:testOriginalSize=$script:sizeIndex
+  $script:testStep=0; $script:testOriginalSize=$script:companionSettings.SizeIndex
   $script:interactionTestTimer=[System.Windows.Threading.DispatcherTimer]::new(); $script:interactionTestTimer.Interval=[TimeSpan]::FromSeconds(1.2)
   $script:interactionTestTimer.Add_Tick({ param($sender,$eventArgs)
     switch ($script:testStep) {
       0 {
         Assert-Refinement ($script:eatenCount -eq 3) 'Food pickup regression.'
         $appearanceMenu=@($menu.Items | Where-Object Header -eq 'Change appearance')[0]; $appearanceMenu.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.MenuItem]::ClickEvent))
-        $originalName=$script:petName
+        $originalName=$script:companionSettings.PetName
         $choices=$script:appearanceWindow.Tag; $choices.Size.SelectedIndex=1; $choices.Palettes.SelectedIndex=1; $choices.Mode.SelectedIndex=0; $choices.Style.SelectedIndex=1; $choices.Name.Text='Milo'
         $choices.Apply.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
-        Assert-Refinement ($script:sizeIndex -eq 1 -and $script:palette -eq "Anna's" -and $script:flightMode -eq 'Active') 'Appearance window Apply failed.'
-        Assert-Refinement ($script:birdStyle -eq 'Retro Pixel' -and $script:petName -eq 'Milo' -and $script:tray.Text -like 'Milo*' -and $bird.Source.PixelWidth -eq 48) 'Live style or name editing failed.'
-        foreach($pose in @($script:sleepSprite,$script:restSprite,$script:bathFrames[0],$script:nectarPoses[$script:palette][4])){Assert-Refinement ((Get-StyledBirdFrame $pose).PixelWidth -eq 48) 'A bird state did not use the pixel renderer.'}
+        Assert-Refinement ($script:companionSettings.SizeIndex -eq 1 -and $script:companionSettings.Palette -eq "Anna's" -and $script:companionSettings.FlightMode -eq 'Active') 'Appearance window Apply failed.'
+        Assert-Refinement ($script:companionSettings.BirdStyle -eq 'Retro Pixel' -and $script:companionSettings.PetName -eq 'Milo' -and $script:tray.Text -like 'Milo*' -and $bird.Source.PixelWidth -eq 48) 'Live style or name editing failed.'
+        foreach($pose in @($script:sleepSprite,$script:restSprite,$script:bathFrames[0],$script:nectarPoses[$script:companionSettings.Palette][4])){Assert-Refinement ((Get-StyledBirdFrame $pose).PixelWidth -eq 48) 'A bird state did not use the pixel renderer.'}
         Assert-Refinement ([Windows.Media.RenderOptions]::GetBitmapScalingMode($bird) -eq [Windows.Media.BitmapScalingMode]::NearestNeighbor) 'Retro pixels are blurred.'
         Save-NectarDetail
-        Set-BirdStyle 'Crystal'; $script:petName=$originalName
+        Set-BirdStyle 'Crystal'; $script:companionSettings.PetName=$originalName
         Assert-Refinement ($bird.Source.PixelWidth -eq 256) 'Crystal rendering was not restored.'
         [Console]::WriteLine('PASS: name, size, palette, flight mode and style are editable; all bird states use the selected renderer.')
         Set-FlightMode 'Not-disturb'; Test-CompanionControls; Test-GardenActivities
@@ -600,7 +600,7 @@ function Start-InteractionTest {
       21 {
         Assert-Refinement (-not (Test-MenuPause)) 'The three-second hold did not expire.'
         [Console]::WriteLine('PASS: animated nectar holds for five seconds; right-click holds the position for three seconds.')
-        [Console]::WriteLine(('PASS (size {0}): 15 appearance combinations and existing behaviors; Active startup; pursuit 300 versus spider 360; click reversal; red pulsing bird and lightning; counterattack 792; 16 random feathers; spider fade and cleanup; normal web capture.' -f $script:petSize))
+        [Console]::WriteLine(('PASS (size {0}): 15 appearance combinations and existing behaviors; Active startup; pursuit 300 versus spider 360; click reversal; red pulsing bird and lightning; counterattack 792; 16 random feathers; spider fade and cleanup; normal web capture.' -f $script:companionSettings.PetSize))
         $sender.Stop(); Start-ItemDragLiveTest
       }
     }

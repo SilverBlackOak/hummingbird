@@ -47,7 +47,7 @@ function New-PetImage($source,[double]$width,[double]$height) {
 }
 
 function Initialize-CompanionInteractions {
-  $script:sleepSprite=Get-SleepPalette $script:sleepSprite $script:palette
+  $script:sleepSprite=Get-SleepPalette $script:sleepSprite $script:companionSettings.Palette
   $script:heartFrames=Read-CompanionGif 'click-hearts.gif'
   $script:starFrames=Read-CompanionGif 'flight-stars.gif'
   $script:flowerFrames=Read-CompanionGif 'flower-love.gif'
@@ -116,7 +116,7 @@ function Place-SleepingBird {
 
 function Initialize-Bath {
   $script:waterFrames=Read-CompanionGif 'waterfall.gif'
-  $script:bathFrames=@($script:paletteFrames[$script:palette][0])
+  $script:bathFrames=@($script:paletteFrames[$script:companionSettings.Palette][0])
   $script:bathActor=New-PetImage $script:bathFrames[0] $bird.Width $bird.Height
   $script:bathActor.RenderTransformOrigin=[System.Windows.Point]::new(0.5,0.5); $script:bathActor.RenderTransform=[System.Windows.Media.ScaleTransform]::new(1,1)
   $script:bathActor.Visibility='Collapsed'; $canvas.Children.Add($script:bathActor) | Out-Null
@@ -326,12 +326,12 @@ function Start-InteractionTest {
       3 { Save-PrototypeScene 'preview-butterflies'; Start-NaturePlay 'Leaves'; if ($script:playSprites.Count -ne 18) { throw 'Eighteen leaves are required.' } }
       4 { Save-PrototypeScene 'preview-leaves'; Start-Nest; if (($script:stateUntil-(Get-Date)).TotalSeconds -gt 5.1) { throw 'Nest duration exceeds five seconds.' } }
       5 {
-        if ($bird.Source -ne $script:paletteFrames[$script:palette][2]) { throw 'Nesting bird is still flapping.' }
+        if ($bird.Source -ne $script:paletteFrames[$script:companionSettings.Palette][2]) { throw 'Nesting bird is still flapping.' }
         if ([System.Windows.Controls.Panel]::GetZIndex($bird) -le [System.Windows.Controls.Panel]::GetZIndex($nest)) { throw 'Bird is behind the nest.' }
         Save-PrototypeScene 'preview-nesting'; Show-State 'sleeping' 'Z'; $script:stateUntil=(Get-Date).AddSeconds(15)
       }
       6 {
-        if ($script:branchRoutine.Kind -ne 'sleep' -or $bird.Width -ne $script:petSize -or $nest.Visibility -ne 'Visible') { throw 'Animated sleep, size, or nest is incorrect.' }
+        if ($script:branchRoutine.Kind -ne 'sleep' -or $bird.Width -ne $script:companionSettings.PetSize -or $nest.Visibility -ne 'Visible') { throw 'Animated sleep, size, or nest is incorrect.' }
         if ($script:zzz.Visibility -ne 'Visible') { throw 'Animated ZZZ is missing.' }
         Save-PrototypeScene 'preview-sleeping'; Show-State 'idle' '*'; $script:stateUntil=[datetime]::MaxValue
         $nest.Visibility='Collapsed'; Start-CursorVisit ($window.Width/2) ($window.Height/2)
@@ -348,7 +348,7 @@ function Start-InteractionTest {
         if ($trayMenu.ImageScalingSize.Width -ne 16) { throw 'Compact tray menu is missing.' }
         if (@($trayMenu.Items | Where-Object Text -eq 'Visit cursor').Count -ne 0 -or @($trayMenu.Items | Where-Object Text -eq 'Bye bye').Count -ne 1) { throw 'Menu labels are incorrect.' }
         if ($effects.Visibility -ne 'Collapsed' -or $speech.Visibility -ne 'Collapsed') { throw 'Unwanted speech or mood signs are visible.' }
-        [Console]::WriteLine(('PASS (size {0}): single three-second effects; lavender; nine butterflies; eighteen leaves; nest; closed-eye sleep and ZZZ; cursor following; animated bath and restoration; compact menu.' -f $script:petSize))
+        [Console]::WriteLine(('PASS (size {0}): single three-second effects; lavender; nine butterflies; eighteen leaves; nest; closed-eye sleep and ZZZ; cursor following; animated bath and restoration; compact menu.' -f $script:companionSettings.PetSize))
         $sender.Stop(); $window.Close()
     }
     $script:testStep++

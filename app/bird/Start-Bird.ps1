@@ -27,8 +27,8 @@ $script:sleepSprite = Get-Asset 1 2
 $script:sleepSprite=[System.Windows.Media.Imaging.CroppedBitmap]::new($script:sleepSprite,[System.Windows.Int32Rect]::new(14,0,$script:sleepSprite.PixelWidth-28,$script:sleepSprite.PixelHeight))
 
 $bird = [System.Windows.Controls.Image]::new()
-$bird.Source = $script:paletteFrames[$script:palette][0]
-$bird.Width = $script:petSize; $bird.Height = $script:petSize
+$bird.Source = $script:paletteFrames[$script:companionSettings.Palette][0]
+$bird.Width = $script:companionSettings.PetSize; $bird.Height = $script:companionSettings.PetSize
 $bird.Stretch = 'Uniform'
 $bird.RenderTransformOrigin = [System.Windows.Point]::new(0.5,0.5)
 $bird.RenderTransform = [System.Windows.Media.ScaleTransform]::new(1, 1)
@@ -184,15 +184,15 @@ foreach ($extraName in @('Give lavender','Butterflies','Falling leaves')) {
 }
 
 $script:tray = [System.Windows.Forms.NotifyIcon]::new()
-$iconEncoder=[System.Windows.Media.Imaging.PngBitmapEncoder]::new(); $iconEncoder.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($script:paletteFrames[$script:palette][0]))
+$iconEncoder=[System.Windows.Media.Imaging.PngBitmapEncoder]::new(); $iconEncoder.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($script:paletteFrames[$script:companionSettings.Palette][0]))
 $iconStream=[IO.MemoryStream]::new(); $iconEncoder.Save($iconStream); $iconStream.Position=0
 $iconBitmap=[System.Drawing.Bitmap]::new($iconStream)
 $script:tray.Icon=[System.Drawing.Icon]::new((Join-Path $script:root 'assets\DesktopCompanions_v12.ico'))
-$script:tray.Text=$script:petName.Substring(0,[Math]::Min(40,$script:petName.Length))+' - Desktop Companions'
+$script:tray.Text=$script:companionSettings.PetName.Substring(0,[Math]::Min(40,$script:companionSettings.PetName.Length))+' - Desktop Companions'
 $trayMenu=[System.Windows.Forms.ContextMenuStrip]::new()
 $trayMenu.ImageScalingSize=[System.Drawing.Size]::new(16,16)
 $trayMenu.Font=[System.Drawing.Font]::new('Segoe UI',9)
-$trayHeader=[System.Windows.Forms.ToolStripMenuItem]::new($script:petName+' - companion menu'); $trayHeader.Image=[System.Drawing.Bitmap]::new($iconBitmap,[System.Drawing.Size]::new(48,48)); $trayHeader.Enabled=$false
+$trayHeader=[System.Windows.Forms.ToolStripMenuItem]::new($script:companionSettings.PetName+' - companion menu'); $trayHeader.Image=[System.Drawing.Bitmap]::new($iconBitmap,[System.Drawing.Size]::new(48,48)); $trayHeader.Enabled=$false
 $trayMenu.Items.Add($trayHeader) | Out-Null
 $trayFood=[System.Windows.Forms.ToolStripMenuItem]::new('Food inventory')
 foreach ($foodName in @('Flies','Fruit','Berries')) {
@@ -226,7 +226,7 @@ Initialize-GardenActivities
 Initialize-Counterattack
 Initialize-NectarVisits
 Initialize-GrowingGarden
-Set-BirdStyle $script:birdStyle
+Set-BirdStyle $script:companionSettings.BirdStyle
 Initialize-WaterfallFish
 Initialize-FlowerBee
 

@@ -140,7 +140,7 @@ function Update-FoxPoseGround([double]$now){
   }
  }
  $f.LastPose=$frames[$index]
- $script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:birdStyle
+ $script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:companionSettings.BirdStyle
  $bob=0.0
  if($f.Action -eq 'walk' -and $f.Moving){$bob=$script:foxImage.Height*.022*[Math]::Sin($f.Stride/12*2*[Math]::PI)}
  elseif($f.Action -in @('run','chase') -and $f.Moving){

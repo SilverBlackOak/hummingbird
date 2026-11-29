@@ -19,11 +19,11 @@ function Get-FoxFramesArtV34([string]$color){
 function Get-FoxWalkFrameV34([double]$phase,[double]$settle=0,[double]$entry=-1){
  $root=if($script:fox -and $script:foxImage){$script:fox.X/($script:foxImage.Width/128)}else{0}
  $heading=if($script:fox){$script:fox.Facing}else{1}
- $bytes=[FoxWalkV34]::WalkAt($script:foxV34Models[$script:palette],$phase,$settle,$entry,$root,$heading)
- $key=$script:palette+'-'+[FoxWalkV34]::PixelKey($bytes)
+ $bytes=[FoxWalkV34]::WalkAt($script:foxV34Models[$script:companionSettings.Palette],$phase,$settle,$entry,$root,$heading)
+ $key=$script:companionSettings.Palette+'-'+[FoxWalkV34]::PixelKey($bytes)
  if(-not $script:foxV34Live.ContainsKey($key)){
   if($script:foxV34Live.Count -gt 256){foreach($old in $script:foxV34Live.Values){$script:foxV30Corrected.Remove($old)|Out-Null};$script:foxV34Live.Clear();$script:foxStyled.Clear()}
-  $frame=New-FoxV30Bitmap $bytes;$script:foxFrameColors[$frame.GetHashCode()]=$script:palette
+  $frame=New-FoxV30Bitmap $bytes;$script:foxFrameColors[$frame.GetHashCode()]=$script:companionSettings.Palette
   $script:foxV34Live[$key]=$frame;$script:foxV30Corrected.Add($frame)|Out-Null
  };return $script:foxV34Live[$key]
 }

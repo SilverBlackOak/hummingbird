@@ -73,12 +73,12 @@ function Update-FoxPoseMotionV34([double]$now){
  if($f.Action -eq 'walk'){
   if($f.WalkMode -eq 'entry'){
    $amount=[Math]::Max(0,[Math]::Min(1,1-($f.WalkEntryUntil-$now)/900))
-   $f.LastPose=Get-FoxWalkFrameV34 $f.WalkEntryPhase 0 $amount;$script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:birdStyle
+   $f.LastPose=Get-FoxWalkFrameV34 $f.WalkEntryPhase 0 $amount;$script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:companionSettings.BirdStyle
   }elseif($f.Moving -or $f.WalkMode -eq 'hold'){
    $land=$f.WalkLand
    if($f.WalkEntryUntil -and $now -lt $f.WalkEntryUntil){$land*=[Math]::Max(0,($f.WalkEntryUntil-$now)/260)}
    elseif($f.WalkMode -eq 'travel'){$f.WalkLand=0;$f.WalkBlockedAt=$null;$land=0}
-   $f.LastPose=Get-FoxWalkFrameV34 $f.WalkPhaseV30 $land;$script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:birdStyle
+   $f.LastPose=Get-FoxWalkFrameV34 $f.WalkPhaseV30 $land;$script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:companionSettings.BirdStyle
   }
   [Windows.Controls.Canvas]::SetTop($script:foxImage,$f.Y)
   $scale=$script:foxImage.Width/128;$f.WalkDisplayX=[Math]::Round($f.X/$scale)*$scale

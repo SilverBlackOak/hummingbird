@@ -20,7 +20,7 @@ public static class PetIconNative {
 
 function Update-PetBirdIcon {
   if (-not $script:tray) { return }
-  $frame=Get-StyledBirdFrame $script:directionFrames[$script:palette].Right[0]
+  $frame=Get-StyledBirdFrame $script:directionFrames[$script:companionSettings.Palette].Right[0]
   $bitmap=[System.Windows.Media.Imaging.FormatConvertedBitmap]::new($frame,[System.Windows.Media.PixelFormats]::Bgra32,$null,0)
   $width=$frame.PixelWidth; $height=$frame.PixelHeight
   $bytes=New-Object byte[] ($width*$height*4); $bitmap.CopyPixels($bytes,$width*4,0)
@@ -30,7 +30,7 @@ function Update-PetBirdIcon {
   $stream=[IO.MemoryStream]::new(); $encoder.Save($stream); $stream.Position=0
   $source=[Drawing.Bitmap]::new($stream); $image=[Drawing.Bitmap]::new(32,32); $graphics=[Drawing.Graphics]::FromImage($image)
   $graphics.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-  if($script:birdStyle -eq 'Retro Pixel'){$graphics.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::NearestNeighbor}
+  if($script:companionSettings.BirdStyle -eq 'Retro Pixel'){$graphics.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::NearestNeighbor}
   $scale=29.0/[Math]::Max($source.Width,$source.Height); $w=$source.Width*$scale; $h=$source.Height*$scale
   $graphics.DrawImage($source,[Drawing.RectangleF]::new((32-$w)/2,(32-$h)/2,$w,$h))
   $handle=$image.GetHicon(); $borrowed=[Drawing.Icon]::FromHandle($handle); $icon=[Drawing.Icon]$borrowed.Clone()
@@ -79,7 +79,7 @@ function Update-NectarVisit([long]$elapsed) {
 }
 
 function Test-NectarVisits {
-  Assert-Refinement ($script:nectarPoses[$script:palette].Count -eq 16) 'Nectar animation frames are missing.'
+  Assert-Refinement ($script:nectarPoses[$script:companionSettings.Palette].Count -eq 16) 'Nectar animation frames are missing.'
   Assert-Refinement ([Math]::Abs($script:atlasMetrics['nectar-sequence.png'].BodySize-20.5) -lt .01) 'The drinking body scale differs from flight.'
   $script:menuPauseUntil=(Get-Date).AddSeconds(3)
   Assert-Refinement (Test-MenuPause) 'The right-click pause is missing.'

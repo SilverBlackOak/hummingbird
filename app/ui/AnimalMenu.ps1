@@ -132,7 +132,7 @@ function Invoke-AnimalMenuTestButton($button){
   $method.Invoke($button,$null) | Out-Null
 }
 function Test-AnimalMenu {
-  $before=@($script:petName,$script:sizeIndex,$script:palette,$script:flightMode,$script:birdStyle)
+  $before=@($script:companionSettings.PetName,$script:companionSettings.SizeIndex,$script:companionSettings.Palette,$script:companionSettings.FlightMode,$script:companionSettings.BirdStyle)
   Show-AppearanceWindow;$dialog=$script:appearanceWindow;$choices=$dialog.Tag;$dialog.UpdateLayout()
   Assert-Refinement ($choices.Name.Text -eq $before[0] -and $choices.Size.SelectedIndex -eq $before[1] -and (Get-MenuValue $choices.Palettes) -eq $before[2] -and (Get-MenuValue $choices.Mode) -eq $before[3] -and (Get-MenuValue $choices.Style) -eq $before[4]) 'Menu did not reopen with current settings.'
   Assert-Refinement ($choices.FoxCard.Child.Children[2].Text -eq 'CHOOSE FOX') 'Fox animal choice is missing.'
@@ -149,10 +149,10 @@ function Test-AnimalMenu {
   Assert-Refinement ($choices.Summary.Text -eq 'Large  /  Not-disturb  /  Retro Pixel' -and $choices.AnimalBird.Source.PixelWidth -lt 48) 'Picture selections did not refresh previews.'
   Save-AnimalMenuPreview $dialog 'Hummingbird_v11-menu-pixel-selection'
   Invoke-AnimalMenuTestButton $choices.Close
-  Assert-Refinement (-not $script:appearanceWindow -and $script:petName -eq $before[0] -and $script:sizeIndex -eq $before[1] -and $script:palette -eq $before[2] -and $script:flightMode -eq $before[3] -and $script:birdStyle -eq $before[4]) 'Cancel committed menu changes.'
+  Assert-Refinement (-not $script:appearanceWindow -and $script:companionSettings.PetName -eq $before[0] -and $script:companionSettings.SizeIndex -eq $before[1] -and $script:companionSettings.Palette -eq $before[2] -and $script:companionSettings.FlightMode -eq $before[3] -and $script:companionSettings.BirdStyle -eq $before[4]) 'Cancel committed menu changes.'
   Show-AppearanceWindow;$escapeDialog=$script:appearanceWindow;$escapeDialog.Tag.Name.Text='Escape draft'
   $escape=[Windows.Input.KeyEventArgs]::new([Windows.Input.Keyboard]::PrimaryDevice,[Windows.PresentationSource]::FromVisual($escapeDialog),0,[Windows.Input.Key]::Escape);$escape.RoutedEvent=[Windows.Input.Keyboard]::PreviewKeyDownEvent;$escapeDialog.RaiseEvent($escape)
-  Assert-Refinement (-not $script:appearanceWindow -and $script:petName -eq $before[0]) 'Escape committed menu changes.'
+  Assert-Refinement (-not $script:appearanceWindow -and $script:companionSettings.PetName -eq $before[0]) 'Escape committed menu changes.'
   $compact=New-AnimalMenu $false $before[0] $before[1] $before[2] $before[3] $before[4] 640 500
   $compact.Show();$compact.UpdateLayout();Save-AnimalMenuPreview $compact 'Hummingbird_v11-menu-compact-top'
   $papers=$compact.Tag.Panes.Children;$firstPoint=$papers[0].TranslatePoint([Windows.Point]::new(0,0),$compact.Tag.Panes);$secondPoint=$papers[1].TranslatePoint([Windows.Point]::new(0,0),$compact.Tag.Panes)

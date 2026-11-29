@@ -6,6 +6,9 @@
 - Built the packaged app and ran the packaged fox-to-bird-to-fox switch check and hummingbird interaction check. All commands exited with code 0.
 - Moved hummingbird autonomous schedule checks into `app/bird/BirdBehaviorPolicy.ps1`. Kept their order, eligibility conditions, timer resets, and random calls. Added an interaction test for the locked-state priority gate.
 - Rebuilt the package and reran the PowerShell parse check, fox-to-bird-to-fox switch check, and hummingbird interaction check. All checks passed.
+- Replaced the six loose selection globals with the shared `companionSettings` object. Migrated bird, fox, menu, appearance, handoff and regression-test readers and writers. The chooser and design stayed unchanged.
+- The PowerShell parse check, packaged build, `-MenuTest`, `-InteractionTest`, and `-SwitchTest` passed. A repository search found no remaining legacy configuration globals.
+- Removed module-level style and mode defaults so `Initialize-Desktop.ps1` is the only settings initializer. The full menu, interaction, and three-stage animal-switch checks passed again.
 - Added project-level Codex orchestration instructions and custom `developer`, `styler`, and `verifier` agents. Set Luna at medium reasoning effort and a three-agent concurrency limit.
 - Added README guidance for loading the project-scoped workflow in a trusted Codex session.
 - Moved the detailed sub-agent instructions into editable Markdown files. Kept TOML files as Codex agent registrations.

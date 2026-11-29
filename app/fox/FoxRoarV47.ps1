@@ -97,9 +97,9 @@ function Update-FoxPose([double]$now){
  if($f.Dragging){Clear-FoxRoarNotes;return}
  Update-FoxRoarNotes $now
  if($f.Action -notin @('roar','roar_return') -or -not $f.Grounded -or $f.Jump -or $script:foxImage.IsMouseCaptured -or $script:foxMenu.IsOpen -or $now -lt $f.PauseUntil -or $script:appearanceWindow){return}
- $frames=Get-FoxRoarFrames $script:palette
+ $frames=Get-FoxRoarFrames $script:companionSettings.Palette
  $i=if($f.Action -eq 'roar_return'){11+[Math]::Min(2,[int][Math]::Floor([Math]::Max(0.0,$now-$f.Born)/160.0))}else{[Math]::Min(13,[int][Math]::Floor([Math]::Max(0.0,$now-$f.Born)/140.0))}
  $f.RoarFrame=$i;$f.LastPose=$frames[$i]
- $script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:birdStyle;[Windows.Controls.Canvas]::SetTop($script:foxImage,$f.Y)
+ $script:foxImage.Source=Get-FoxStyleFrame $f.LastPose $script:companionSettings.BirdStyle;[Windows.Controls.Canvas]::SetTop($script:foxImage,$f.Y)
  if($i -ge 5 -and $i -le 10 -and $now -ge $f.RoarNextNote){Emit-FoxRoarNote $i $now;$f.RoarNextNote=$now+230+$script:random.Next(120)}
 }

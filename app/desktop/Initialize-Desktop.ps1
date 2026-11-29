@@ -16,6 +16,8 @@ public static class OverlayNative {
 }
 '@
 
+$script:companionSettings = [pscustomobject]@{ PetName='Pip'; Palette='Ruby-throated'; SizeIndex=0; FlightMode='Active'; BirdStyle='Crystal'; PetSize=120.8 }
+
 $ErrorActionPreference = 'Stop'
 [OverlayNative]::SetProcessDPIAware() | Out-Null
 $script:dpiScale=[OverlayNative]::GetDpiForSystem()/96.0

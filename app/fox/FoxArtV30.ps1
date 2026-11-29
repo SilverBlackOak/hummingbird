@@ -26,14 +26,14 @@ function Get-FoxFramesArtV30([string]$color){
 function Get-FoxWalkFrameV30([double]$phase){
  # Quantized feet rather than quantized time. A repeated pose is reused only
  # while its pixels are identical; the distance phase itself stays continuous.
- $bytes=[FoxCorrectionsV30]::Walk($script:foxV30Models[$script:palette],$phase)
- $key=$script:palette+'-'+[FoxCorrectionsV30]::PixelKey($bytes)
+ $bytes=[FoxCorrectionsV30]::Walk($script:foxV30Models[$script:companionSettings.Palette],$phase)
+ $key=$script:companionSettings.Palette+'-'+[FoxCorrectionsV30]::PixelKey($bytes)
  if(-not $script:foxV30Live.ContainsKey($key)){
   if($script:foxV30Live.Count -gt 128){
    $script:foxV30Live.Clear();$script:foxStyled.Clear();$script:foxV30Corrected.Clear()
    foreach($set in $script:foxV30Frames.Values){foreach($state in @('walk','run')){foreach($frame in $set[$state]){$script:foxV30Corrected.Add($frame) | Out-Null}}}
   }
-  $frame=New-FoxV30Bitmap $bytes;$script:foxFrameColors[$frame.GetHashCode()]=$script:palette;$script:foxV30Live[$key]=$frame
+  $frame=New-FoxV30Bitmap $bytes;$script:foxFrameColors[$frame.GetHashCode()]=$script:companionSettings.Palette;$script:foxV30Live[$key]=$frame
   $script:foxV30Corrected.Add($frame) | Out-Null
  };return $script:foxV30Live[$key]
 }

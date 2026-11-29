@@ -210,9 +210,9 @@ function Update-SpiderEscape {
 function Test-SpiderEscape {
   $savedBird=@([System.Windows.Controls.Canvas]::GetLeft($bird),[System.Windows.Controls.Canvas]::GetTop($bird))
   $savedSpider=@([System.Windows.Controls.Canvas]::GetLeft($spider),[System.Windows.Controls.Canvas]::GetTop($spider))
-  $savedMode=$script:flightMode; $savedRect=$script:activeRect
+  $savedMode=$script:companionSettings.FlightMode; $savedRect=$script:activeRect
   try {
-    $script:flightMode='Active'; $script:activeRect=$null
+    $script:companionSettings.FlightMode='Active'; $script:activeRect=$null
     $b=$screens[0].Bounds; $cx=$b.Left-$left+($b.Width-$bird.Width)/2; $cy=$b.Top-$top+($b.Height-$bird.Height)/2
     Set-Position $bird $cx $cy
     foreach ($side in @(-1,1)) {
@@ -227,14 +227,14 @@ function Test-SpiderEscape {
     Set-Position $bird ($b.Left-$left) $cy; Set-Position $spider ($b.Left-$left+180) $cy
     $script:nextEscapeTarget=[datetime]::MinValue; Update-SpiderEscape
     Assert-Refinement (Test-ScreenCoverage $script:targetX $script:targetY $bird.Width $bird.Height) 'Edge escape leaves the screen.'
-    $script:flightMode='Not-disturb'; $script:activeRect=[System.Windows.Rect]::new(0,0,$window.Width,$window.Height)
+    $script:companionSettings.FlightMode='Not-disturb'; $script:activeRect=[System.Windows.Rect]::new(0,0,$window.Width,$window.Height)
     $edge=Get-SafeFlightTarget 0 $cy; Set-Position $bird $edge[0] $edge[1]
     Set-Position $spider ($edge[0]+180) $edge[1]
     $script:nextEscapeTarget=[datetime]::MinValue; Update-SpiderEscape
     Move-BirdToward $script:targetX $script:targetY .03
     Assert-Refinement ([Math]::Abs([System.Windows.Controls.Canvas]::GetLeft($bird)-$edge[0])+[Math]::Abs([System.Windows.Controls.Canvas]::GetTop($bird)-$edge[1]) -gt .01) 'Maximized-window perimeter escape stalled.'
   } finally {
-    $script:spiderActive=$false; $script:flightMode=$savedMode; $script:activeRect=$savedRect
+    $script:spiderActive=$false; $script:companionSettings.FlightMode=$savedMode; $script:activeRect=$savedRect
     Set-Position $bird $savedBird[0] $savedBird[1]; Set-Position $spider $savedSpider[0] $savedSpider[1]
   }
   [Console]::WriteLine('PASS: bird flees spiders on either side, moves away immediately, and uses a screen-safe edge escape.')

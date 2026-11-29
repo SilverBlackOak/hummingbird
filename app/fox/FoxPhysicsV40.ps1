@@ -191,12 +191,12 @@ function Update-FoxPosePhysics([double]$now){
  if($script:fox.Action -ne 'walk'){[Windows.Controls.Canvas]::SetLeft($script:foxImage,$script:fox.X)}
  if(-not $script:fox.Jump -and ($script:foxMenu.IsOpen -or $script:foxImage.IsMouseCaptured -or $now -lt $script:fox.PauseUntil -or $script:appearanceWindow) -and $script:fox.Action -notin @('sleep','wake')){
   $script:fox.LastPose=$script:fox.Poses.idle[0]
-  $script:foxImage.Source=Get-FoxStyleFrame $script:fox.LastPose $script:birdStyle
+  $script:foxImage.Source=Get-FoxStyleFrame $script:fox.LastPose $script:companionSettings.BirdStyle
   [Windows.Controls.Canvas]::SetTop($script:foxImage,$script:fox.Y)
  }
  if($script:fox.FlightPhase -eq 'landing'){
   $script:fox.LastPose=$script:fox.Poses.idle[0]
-  $script:foxImage.Source=Get-FoxStyleFrame $script:fox.LastPose $script:birdStyle
+  $script:foxImage.Source=Get-FoxStyleFrame $script:fox.LastPose $script:companionSettings.BirdStyle
   [Windows.Controls.Canvas]::SetTop($script:foxImage,$script:fox.Y)
  }
  if($env:DESKTOP_COMPANIONS_PHYSICS_LOG){

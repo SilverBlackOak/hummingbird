@@ -11,7 +11,7 @@ function Get-FoxBounds {
 
 
 function Test-FoxAllowed([double]$x,[double]$y){
- if($script:flightMode -eq 'Active'){return $true}
+ if($script:companionSettings.FlightMode -eq 'Active'){return $true}
  if($script:foxTestActiveRect){return -not $script:foxTestActiveRect.IntersectsWith([Windows.Rect]::new($x,$y,$script:foxImage.Width,$script:foxImage.Height))}
  $rect=[OverlayNative+RECT]::new();$handle=[OverlayNative]::GetForegroundWindow()
  $isEditor=$script:appearanceWindow -and [Windows.Interop.WindowInteropHelper]::new($script:appearanceWindow).Handle -eq $handle
@@ -35,7 +35,7 @@ function Invoke-FoxCommand([string]$command){
  Update-FoxMenus
 }
 function Set-FoxAppearanceDesktop([int]$size,[string]$color,[string]$style){
- $script:sizeIndex=$size;$script:palette=$color;$script:birdStyle=$style;$script:fox.Poses=Get-FoxFrames $color
+ $script:companionSettings.SizeIndex=$size;$script:companionSettings.Palette=$color;$script:companionSettings.BirdStyle=$style;$script:fox.Poses=Get-FoxFrames $color
  $script:fox.LastPose=$null # Do not freeze a previous coat after changing appearance.
  $width=if($style -eq 'Retro Pixel'){@(128.0,192.0,256.0)[$size]}else{@(150.0,210.0,270.0)[$size]};$fit=($screens | ForEach-Object{[Math]::Min($_.Bounds.Width,$_.Bounds.Height*256/180)} | Measure-Object -Maximum).Maximum
  if($style -eq 'Retro Pixel' -and $fit -ge 64){$fit=[Math]::Floor($fit/64)*64}
@@ -49,12 +49,12 @@ function Set-FoxAppearanceDesktop([int]$size,[string]$color,[string]$style){
 }
 function Show-FoxAppearance {
  if($script:appearanceWindow -and $script:appearanceWindow.IsVisible){$script:appearanceWindow.Activate() | Out-Null;return}
- $dialog=New-AnimalMenu $false $script:petName $script:sizeIndex $script:palette $script:flightMode $script:birdStyle 0 0 'Fox';$script:appearanceWindow=$dialog
+ $dialog=New-AnimalMenu $false $script:companionSettings.PetName $script:companionSettings.SizeIndex $script:companionSettings.Palette $script:companionSettings.FlightMode $script:companionSettings.BirdStyle 0 0 'Fox';$script:appearanceWindow=$dialog
  $dialog.Tag.Apply.Add_Click({param($sender,$eventArgs)$owner=[Windows.Window]::GetWindow($sender);$c=$owner.Tag
-  $script:petName=if([string]::IsNullOrWhiteSpace($c.Name.Text)){'Pip'}else{$c.Name.Text.Trim()}
+  $script:companionSettings.PetName=if([string]::IsNullOrWhiteSpace($c.Name.Text)){'Pip'}else{$c.Name.Text.Trim()}
   if($c.Animal -ne 'Fox'){Request-CompanionSwitch $c;$owner.Close();$script:foxWindow.Close();return}
-  $script:flightMode=Get-MenuValue $c.Mode;Set-FoxAppearance $c.Size.SelectedIndex (Get-MenuValue $c.Palettes) (Get-MenuValue $c.Style)
-  $script:foxTray.Text=$script:petName.Substring(0,[Math]::Min(40,$script:petName.Length))+' - Desktop Companions';$owner.Close()
+  $script:companionSettings.FlightMode=Get-MenuValue $c.Mode;Set-FoxAppearance $c.Size.SelectedIndex (Get-MenuValue $c.Palettes) (Get-MenuValue $c.Style)
+  $script:foxTray.Text=$script:companionSettings.PetName.Substring(0,[Math]::Min(40,$script:companionSettings.PetName.Length))+' - Desktop Companions';$owner.Close()
  });$dialog.Add_Closed({$script:appearanceWindow=$null});$dialog.Show();$dialog.Activate() | Out-Null
 }
 
@@ -67,8 +67,8 @@ function Update-FoxWorld {
  $script:foxWindow.Left=$left;$script:foxWindow.Top=$top;$script:foxWindow.Width=$right-$left;$script:foxWindow.Height=$bottom-$top
  $script:foxActiveRect=$null
  $fit=($current | ForEach-Object{[Math]::Min($_.Bounds.Width,$_.Bounds.Height*256/180)} | Measure-Object -Maximum).Maximum
- $width=if($script:birdStyle -eq 'Retro Pixel'){@(128.0,192.0,256.0)[$script:sizeIndex]}else{@(150.0,210.0,270.0)[$script:sizeIndex]}
- if($script:birdStyle -eq 'Retro Pixel' -and $fit -ge 64){$fit=[Math]::Floor($fit/64)*64}
+ $width=if($script:companionSettings.BirdStyle -eq 'Retro Pixel'){@(128.0,192.0,256.0)[$script:companionSettings.SizeIndex]}else{@(150.0,210.0,270.0)[$script:companionSettings.SizeIndex]}
+ if($script:companionSettings.BirdStyle -eq 'Retro Pixel' -and $fit -ge 64){$fit=[Math]::Floor($fit/64)*64}
  $script:foxImage.Width=[Math]::Min($width,$fit);$script:foxImage.Height=$script:foxImage.Width*180/256
  Set-FoxPosition ($script:fox.X+$oldLeft-$left) ($script:fox.Y+$oldTop-$top);$script:fox.Ground=$script:fox.Y+$script:foxImage.Height*164/180
  $script:fox.Jump=$null;$script:fox.Support=$null;$script:fox.Route=$null;$script:fox.SupportPoll=0
@@ -78,16 +78,16 @@ function Update-FoxWorld {
 
 
 function Invoke-FoxRuntime([bool]$test=$false){
- $script:screens=@(Get-FoxDisplays);$script:foxWindow=[Windows.Window]::new();$script:foxWindow.Title='Desktop Companions - '+$script:petName+' the fox';$script:foxWindow.WindowStyle='None';$script:foxWindow.ResizeMode='NoResize';$script:foxWindow.AllowsTransparency=$true;$script:foxWindow.Background=[Windows.Media.Brushes]::Transparent;$script:foxWindow.Topmost=$true;$script:foxWindow.ShowInTaskbar=$false
+ $script:screens=@(Get-FoxDisplays);$script:foxWindow=[Windows.Window]::new();$script:foxWindow.Title='Desktop Companions - '+$script:companionSettings.PetName+' the fox';$script:foxWindow.WindowStyle='None';$script:foxWindow.ResizeMode='NoResize';$script:foxWindow.AllowsTransparency=$true;$script:foxWindow.Background=[Windows.Media.Brushes]::Transparent;$script:foxWindow.Topmost=$true;$script:foxWindow.ShowInTaskbar=$false
  $script:foxCanvas=[Windows.Controls.Canvas]::new();$script:foxWindow.Content=$script:foxCanvas
- $script:foxImage=New-PetImage (Get-FoxFrames $script:palette).idle[0] 150 (150*180/256);$script:foxImage.IsHitTestVisible=$true;$script:foxImage.Stretch='Uniform';$script:foxImage.RenderTransformOrigin=[Windows.Point]::new(.5,.5);$script:foxImage.Cursor=[Windows.Input.Cursors]::Hand;$script:foxImage.ToolTip='Click for affection. Double-click to Rest. Drag to move, or hold 0.5 seconds. Right-click for actions.';$script:foxCanvas.Children.Add($script:foxImage) | Out-Null
+ $script:foxImage=New-PetImage (Get-FoxFrames $script:companionSettings.Palette).idle[0] 150 (150*180/256);$script:foxImage.IsHitTestVisible=$true;$script:foxImage.Stretch='Uniform';$script:foxImage.RenderTransformOrigin=[Windows.Point]::new(.5,.5);$script:foxImage.Cursor=[Windows.Input.Cursors]::Hand;$script:foxImage.ToolTip='Click for affection. Double-click to Rest. Drag to move, or hold 0.5 seconds. Right-click for actions.';$script:foxCanvas.Children.Add($script:foxImage) | Out-Null
  $script:foxZzz=New-FoxSleepLetters;$script:foxCanvas.Children.Add($script:foxZzz) | Out-Null
  $script:foxHearts=New-RetroText ([string][char]0x2665) 22;$script:foxHearts.Foreground=Get-RetroBrush '#F06788';$script:foxHearts.IsHitTestVisible=$false;$script:foxHearts.Visibility='Collapsed';$script:foxCanvas.Children.Add($script:foxHearts) | Out-Null
  $script:fox=[pscustomobject]@{X=200.0;Y=200.0;Ground=310.0;Facing=1;Action='idle';Born=0.0;Until=0.0;Rest=$false;Dragging=$false;SuppressClick=$false;PressAt=0.0;Offset=[Windows.Point]::new(0,0);PauseUntil=0.0;Jump=$null;TargetX=0.0;TailCenter=0.0;TailGround=0.0;ScreenSignature='';Poses=$null;HeartAt=-10000.0;NextHeart=20000.0;NextScreen=0.0;LastTime=$script:animationClock.Elapsed.TotalMilliseconds}
- $script:foxHandle=[IntPtr]::Zero;Initialize-FoxAutonomy;Update-FoxWorld;Set-FoxAppearance $script:sizeIndex $script:palette $script:birdStyle
+ $script:foxHandle=[IntPtr]::Zero;Initialize-FoxAutonomy;Update-FoxWorld;Set-FoxAppearance $script:companionSettings.SizeIndex $script:companionSettings.Palette $script:companionSettings.BirdStyle
  $b=Get-FoxBounds;$ground=(Get-FoxGrounds $b)[2];$script:fox.Ground=$ground;Set-FoxPosition ($b.Left+$b.Width*.45) ($ground-$script:foxImage.Height*164/180);Set-FoxAction 'idle' 2
  $script:foxMenu=[Windows.Controls.ContextMenu]::new();$script:foxMenu.FontSize=11.7;$script:foxImage.ContextMenu=$script:foxMenu
- $script:foxTray=[Windows.Forms.NotifyIcon]::new();$script:foxTray.Icon=[Drawing.Icon]::new((Join-Path $script:root 'assets/DesktopCompanions_v12.ico'));$script:foxTray.Text=$script:petName.Substring(0,[Math]::Min(40,$script:petName.Length))+' - Desktop Companions'
+ $script:foxTray=[Windows.Forms.NotifyIcon]::new();$script:foxTray.Icon=[Drawing.Icon]::new((Join-Path $script:root 'assets/DesktopCompanions_v12.ico'));$script:foxTray.Text=$script:companionSettings.PetName.Substring(0,[Math]::Min(40,$script:companionSettings.PetName.Length))+' - Desktop Companions'
  $script:foxTrayMenu=[Windows.Forms.ContextMenuStrip]::new();$script:foxTray.ContextMenuStrip=$script:foxTrayMenu;$script:foxTray.Visible=$true
  $script:foxActionMenus=@();$script:foxTrayActions=@()
  foreach($command in @('Rest','Wake up','Change appearance','Exit')){

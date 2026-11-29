@@ -1,5 +1,4 @@
 ﻿# Live appearance, flight modes, monitor containment, and restrained effects.
-$script:flightMode='Active'
 $script:idleSpeed=396.0
 $script:nextSpeedChange=[datetime]::MinValue
 $script:nextScreenCheck=[datetime]::MinValue
@@ -62,22 +61,22 @@ function Update-ConnectedScreens {
 
 function Set-FlightMode([string]$mode) {
   if ($mode -notin @('Not-disturb','Active')) { throw 'Choose Not-disturb or Active.' }
-  $script:flightMode=$mode; $script:activeRect=$null; $script:nextWindowPoll=[datetime]::MinValue
+  $script:companionSettings.FlightMode=$mode; $script:activeRect=$null; $script:nextWindowPoll=[datetime]::MinValue
   Choose-RoamTarget
 }
 
 function Show-AppearanceWindow {
   if ($script:appearanceWindow -and $script:appearanceWindow.IsVisible) { $script:appearanceWindow.Activate() | Out-Null; return }
-  $dialog=New-AnimalMenu $false $script:petName $script:sizeIndex $script:palette $script:flightMode $script:birdStyle
+  $dialog=New-AnimalMenu $false $script:companionSettings.PetName $script:companionSettings.SizeIndex $script:companionSettings.Palette $script:companionSettings.FlightMode $script:companionSettings.BirdStyle
   $dialog.Tag.Apply.Add_Click({param($sender,$eventArgs)
     $owner=[Windows.Window]::GetWindow($sender);$choices=$owner.Tag
     if($choices.Animal -eq 'Fox'){Request-CompanionSwitch $choices;$owner.Close();$window.Close();return}
     Set-PetAppearance $choices.Size.SelectedIndex ([string]$choices.Palettes.SelectedItem.Tag)
     Set-FlightMode (Get-MenuValue $choices.Mode)
     Set-BirdStyle (Get-MenuValue $choices.Style)
-    $script:petName=if([string]::IsNullOrWhiteSpace($choices.Name.Text)){'Pip'}else{$choices.Name.Text.Trim()}
-    $script:tray.Text=$script:petName.Substring(0,[Math]::Min(40,$script:petName.Length))+' - Desktop Companions'
-    $trayHeader.Text=$script:petName+' - companion menu'
+    $script:companionSettings.PetName=if([string]::IsNullOrWhiteSpace($choices.Name.Text)){'Pip'}else{$choices.Name.Text.Trim()}
+    $script:tray.Text=$script:companionSettings.PetName.Substring(0,[Math]::Min(40,$script:companionSettings.PetName.Length))+' - Desktop Companions'
+    $trayHeader.Text=$script:companionSettings.PetName+' - companion menu'
     $owner.Close()
   })
   $script:appearanceWindow=$dialog
@@ -159,9 +158,9 @@ function Test-CompanionControls {
     Assert-Refinement (Test-ScreenCoverage $p[0] $p[1] $bird.Width $bird.Height) 'Disconnected screen recovery failed.'
   } finally { $script:screens=$savedScreens; $script:left=$savedLeft; $script:top=$savedTop; $script:activeRect=$savedRect }
   $script:activeRect=[System.Windows.Rect]::new(400,250,600,500)
-  $script:flightMode='Active'; $p=Get-SafeFlightTarget 600 400
+  $script:companionSettings.FlightMode='Active'; $p=Get-SafeFlightTarget 600 400
   Assert-Refinement ($p[0] -eq 600 -and $p[1] -eq 400) 'Active mode avoids windows.'
-  $script:flightMode='Not-disturb'; $p=Get-SafeFlightTarget 600 400
+  $script:companionSettings.FlightMode='Not-disturb'; $p=Get-SafeFlightTarget 600 400
   Assert-Refinement ($p[0] -ne 600 -or $p[1] -ne 400) 'Not-disturb mode crosses the active window.'
   $script:activeRect=$savedRect
   $trayAppearance=@($trayMenu.Items | Where-Object Text -eq 'Change appearance')[0]; $trayAppearance.PerformClick()

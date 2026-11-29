@@ -37,11 +37,11 @@ function Test-FoxCore {
   $first=Get-FoxTestPixels $p[$state][0];$last=Get-FoxTestPixels $p[$state][3];$upperChanges=0;for($k=0;$k -lt 138*1024;$k++){if($first[$k] -ne $last[$k]){$upperChanges++}}
   Assert-Refinement ($upperChanges -gt 2000) 'New gait still stretches only the feet.'
  }
- foreach($color in @('Silver','Ivory','Orange','Crimson','Teal')){$script:palette=$color;$frame=Get-FoxStyleFrame (Get-FoxFrames $color).walk[1] 'Retro Pixel';$b=[Windows.Media.Imaging.FormatConvertedBitmap]::new($frame,[Windows.Media.PixelFormats]::Bgra32,$null,0);$bytes=New-Object byte[] ($b.PixelWidth*$b.PixelHeight*4);$b.CopyPixels($bytes,$b.PixelWidth*4,0);$colors=@{}
+ foreach($color in @('Silver','Ivory','Orange','Crimson','Teal')){$script:companionSettings.Palette=$color;$frame=Get-FoxStyleFrame (Get-FoxFrames $color).walk[1] 'Retro Pixel';$b=[Windows.Media.Imaging.FormatConvertedBitmap]::new($frame,[Windows.Media.PixelFormats]::Bgra32,$null,0);$bytes=New-Object byte[] ($b.PixelWidth*$b.PixelHeight*4);$b.CopyPixels($bytes,$b.PixelWidth*4,0);$colors=@{}
   for($k=0;$k -lt $bytes.Length;$k+=4){if($bytes[$k+3] -gt 0){Assert-Refinement ($bytes[$k+3] -eq 255) 'Pixel mode has blurred alpha.';$colors[($bytes[$k..($k+2)] -join ',')]=$true}}
   Assert-Refinement ($frame.PixelWidth -eq 64 -and $frame.PixelHeight -eq 45 -and $colors.Count -le 32) 'Pixel grid/palette is not controlled.'
  }
- $script:flightMode='Active';$script:foxSurfaceTest=@();Update-FoxSupports $true
+ $script:companionSettings.FlightMode='Active';$script:foxSurfaceTest=@();Update-FoxSupports $true
  foreach($size in 0..2){Set-FoxAppearance $size 'Silver' 'Crystal';Reset-FoxTestFloor;$f=$script:fox;$b=Get-FoxBounds
   Set-FoxAction 'walk' 30;$f.TargetX=$b.Right-$script:foxImage.Width;$f.Speed=45;$f.Velocity=45;$f.NextSpeed=1e9;$x=$f.X;$stride=$f.Stride;$now=$f.Born
   Update-FoxMotion ($now+25) .025 0 $f.Ground;Update-FoxPose ($now+25)
@@ -98,7 +98,7 @@ function Test-FoxCore {
 function Start-FoxTests {
  $script:foxTestStep=0;$script:foxTestTimer=[Windows.Threading.DispatcherTimer]::new();$script:foxTestTimer.Interval=[timespan]::FromMilliseconds(1200)
  $script:foxTestTimer.Add_Tick({try{switch($script:foxTestStep){
-  0{Test-FoxCore;Show-FoxAppearance;$d=$script:appearanceWindow;$d.UpdateLayout();Save-AnimalMenuPreview $d 'DesktopCompanions_v16-fox-menu';Set-MenuAnimal $d.Tag 'Hummingbird';Assert-Refinement ($d.Tag.Palettes.Items[0].Tag -eq 'Ruby-throated') 'Bird choices missing.';Set-MenuAnimal $d.Tag 'Fox';$d.Tag.Palettes.SelectedIndex=4;$d.Tag.Style.SelectedIndex=1;Invoke-AnimalMenuTestButton $d.Tag.Apply;Assert-Refinement ($script:palette -eq 'Teal' -and $script:birdStyle -eq 'Retro Pixel') 'Live settings failed.';Set-FoxAppearance 1 'Silver' 'Crystal';Reset-FoxTestFloor;Set-FoxAction 'run' 30;$b=Get-FoxBounds;$script:fox.TargetX=$b.Right-$script:foxImage.Width;$script:foxTestX=$script:fox.X;$script:foxTestStride=$script:fox.Stride}
+  0{Test-FoxCore;Show-FoxAppearance;$d=$script:appearanceWindow;$d.UpdateLayout();Save-AnimalMenuPreview $d 'DesktopCompanions_v16-fox-menu';Set-MenuAnimal $d.Tag 'Hummingbird';Assert-Refinement ($d.Tag.Palettes.Items[0].Tag -eq 'Ruby-throated') 'Bird choices missing.';Set-MenuAnimal $d.Tag 'Fox';$d.Tag.Palettes.SelectedIndex=4;$d.Tag.Style.SelectedIndex=1;Invoke-AnimalMenuTestButton $d.Tag.Apply;Assert-Refinement ($script:companionSettings.Palette -eq 'Teal' -and $script:companionSettings.BirdStyle -eq 'Retro Pixel') 'Live settings failed.';Set-FoxAppearance 1 'Silver' 'Crystal';Reset-FoxTestFloor;Set-FoxAction 'run' 30;$b=Get-FoxBounds;$script:fox.TargetX=$b.Right-$script:foxImage.Width;$script:foxTestX=$script:fox.X;$script:foxTestStride=$script:fox.Stride}
   1{Assert-Refinement ([Math]::Abs($script:fox.X-$script:foxTestX) -gt 10 -and $script:fox.Stride -gt $script:foxTestStride) 'Live run did not move/animate.';$script:fox.PauseUntil=$script:animationClock.Elapsed.TotalMilliseconds+3000;$script:foxTestX=$script:fox.X}
   2{Assert-Refinement ([Math]::Abs($script:fox.X-$script:foxTestX) -lt .01) 'Menu pause moved fox.';Set-FoxRest}
   3{Assert-Refinement ($script:fox.Rest -and $script:fox.Action -eq 'sleep') 'Live Rest did not stay asleep.'}

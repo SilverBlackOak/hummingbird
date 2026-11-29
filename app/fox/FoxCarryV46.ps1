@@ -75,9 +75,9 @@ function Update-FoxPoseCarry([double]$now){
   [Windows.Media.RenderOptions]::SetBitmapScalingMode($script:foxCarryImage,'NearestNeighbor');$script:foxCanvas.Children.Add($script:foxCarryImage)|Out-Null
  }
  if($null -eq $script:foxCarryBorn){$script:foxCarryBorn=$now}
- $frames=Get-FoxCarryFrames $script:palette;$i=[int][Math]::Floor(($now-$script:foxCarryBorn)/110)%$frames.Count;$frame=$frames[$i]
- if($script:birdStyle -eq 'Retro Pixel'){
-  $key=$script:palette+'-'+$i
+ $frames=Get-FoxCarryFrames $script:companionSettings.Palette;$i=[int][Math]::Floor(($now-$script:foxCarryBorn)/110)%$frames.Count;$frame=$frames[$i]
+ if($script:companionSettings.BirdStyle -eq 'Retro Pixel'){
+  $key=$script:companionSettings.Palette+'-'+$i
   if(-not $script:foxCarryRetro.ContainsKey($key)){$q=[FoxCarryPixelsV46]::Retro((Get-FoxCarryBytes $frame));$r=[Windows.Media.Imaging.BitmapSource]::Create(64,64,96,96,[Windows.Media.PixelFormats]::Bgra32,$null,$q,256);$r.Freeze();$script:foxCarryRetro[$key]=$r}
   $frame=$script:foxCarryRetro[$key]
  }

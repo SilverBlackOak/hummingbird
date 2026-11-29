@@ -15,7 +15,7 @@ function Start-FoxTests {
    foreach($leg in 0..3){
     $p=[FoxWalkV31]::Paw($leg,$f.WalkPhaseV30);$contact=[Math]::Floor($f.WalkPhaseV30-$leg*.25)
     if($p[2] -eq 1){
-     $actual=[FoxWalkV31]::ActualPaw($script:foxV31Models[$script:palette],$leg,$f.WalkPhaseV30)
+     $actual=[FoxWalkV31]::ActualPaw($script:foxV31Models[$script:companionSettings.Palette],$leg,$f.WalkPhaseV30)
      $world=$f.X+$(if($f.Facing -gt 0){$actual[0]*$scale}else{$script:foxImage.Width-$actual[0]*$scale})
      $previous=$script:foxV30Contacts[$leg]
      if($previous -and $previous.Cycle -eq $contact -and $previous.Facing -eq $f.Facing){Assert-Refinement ([Math]::Abs($world-$previous.X) -le $scale+.0001) 'Live support paw slid while its contact was held.'}

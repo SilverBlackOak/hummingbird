@@ -1,6 +1,5 @@
-﻿$script:birdStyle='Crystal'
 $script:pixelBirdFrames=@{}
-function Get-StyledBirdFrame($source,[string]$style=$script:birdStyle) {
+function Get-StyledBirdFrame($source,[string]$style=$script:companionSettings.BirdStyle) {
   if ($style -ne 'Retro Pixel') { return $source }
   if ($script:pixelBirdFrames.ContainsKey($source)) { return $script:pixelBirdFrames[$source] }
   $visual=[Windows.Media.DrawingVisual]::new(); $dc=$visual.RenderOpen(); $dc.DrawImage($source,[Windows.Rect]::new(0,0,48,48)); $dc.Close()
@@ -17,7 +16,7 @@ function Get-StyledBirdFrame($source,[string]$style=$script:birdStyle) {
 
 function Set-BirdStyle([string]$style) {
   if($style -notin @('Crystal','Retro Pixel')){throw 'Choose Crystal or Retro Pixel.'}
-  $script:birdStyle=$style
+  $script:companionSettings.BirdStyle=$style
   $scaling=if($style -eq 'Retro Pixel'){[Windows.Media.BitmapScalingMode]::NearestNeighbor}else{[Windows.Media.BitmapScalingMode]::HighQuality}
   [Windows.Media.RenderOptions]::SetBitmapScalingMode($bird,$scaling)
   [Windows.Media.RenderOptions]::SetBitmapScalingMode($script:bathActor,$scaling)

@@ -24,7 +24,7 @@ function Start-FoxTests {
    foreach($leg in 0..3){
     $p=[FoxWalkV34]::Paw($leg,$f.WalkPhaseV30);$contact=[Math]::Floor($f.WalkPhaseV30-[FoxWalkV34]::ContactPhase($leg))
     if($p[2] -eq 1){
-     $actual=[FoxWalkV34]::ActualPawAt($script:foxV34Models[$script:palette],$leg,$f.WalkPhaseV30,($f.X/$scale),$f.Facing)
+     $actual=[FoxWalkV34]::ActualPawAt($script:foxV34Models[$script:companionSettings.Palette],$leg,$f.WalkPhaseV30,($f.X/$scale),$f.Facing)
      $world=$f.WalkDisplayX+$(if($f.Facing -gt 0){$actual[0]*$scale}else{$script:foxImage.Width-$actual[0]*$scale})
      $previous=$script:foxV30Contacts[$leg]
      if($previous -and $previous.Cycle -eq $contact -and $previous.Facing -eq $f.Facing){Assert-Refinement ([Math]::Abs($world-$previous.X) -lt .00001) 'Live whole-paw pixels slid while their contact was held.'}
