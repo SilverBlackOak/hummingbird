@@ -31,7 +31,7 @@ function Test-FoxCore {
   Update-FoxMotion ($returnBorn+500) .016 0 0;Update-FoxPose ($returnBorn+500)
   Assert-Refinement ($f.Action -eq 'idle' -and $f.LastPose -eq $f.Poses.idle[0]) 'Roar did not settle into default idle.'
   Update-FoxMotion ($returnBorn+1000) .016 0 0;Update-FoxPose ($returnBorn+1000)
-  Assert-Refinement ($f.Action -eq 'idle' -and $f.LastPose -eq $f.Poses.idle[0] -and $f.X -eq $x -and $f.Y -eq $y -and $script:foxRoarNotes.Count -eq 0) 'Default hold moved, changed art, or emitted new notes.'
+  Assert-Refinement ($f.Action -eq 'idle' -and $f.LastPose -eq $f.Poses.idle[0] -and $f.X -eq $x -and $f.Y -eq $y -and $script:foxRoarRuntime.Notes.Count -eq 0) 'Default hold moved, changed art, or emitted new notes.'
  }
  Save-FoxDetailPreview $script:foxWindow 'DesktopCompanions_v48-return-default'
  Reset-FoxTestFloor

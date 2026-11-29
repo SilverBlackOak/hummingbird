@@ -19,6 +19,8 @@
 - The Fox suite and both animal-switch handoffs passed. `-MenuTest` and the resumed full Bird `-InteractionTest` passed. An earlier interaction run hit the intermittent butterfly drag assertion; the retry passed all seven live drags. Architect, Designer, Coder, and Manager reviews accepted the Fox state slice.
 - Split Fox behavior command creation from action execution. Preserved the order of the weighted random roll, behavior choice, clock sample, conditional duration draws, and synchronous action dispatch.
 - PowerShell parse, packaged build, `-FoxTest`, and `-SwitchTest` passed. New checks cover all 100 behavior rolls, command durations, random draw count, and roar cooldown boundaries. Architect, Designer, Coder, and Manager reviews accepted the slice.
+- Grouped Fox roar frame caches, mouth anchors, note sprites, and active note particles under `foxRoarRuntime`. Kept module-scope cache lifetime, lazy sprite loading, particle order, and cleanup behavior.
+- PowerShell parse, packaged build, `-FoxTest`, and `-SwitchTest` passed. Added checks for subsystem defaults and types, lazy note sprites, canvas attach/remove, and note-list identity. Architect, Designer, Coder, and Manager reviews accepted the slice.
 - Added project-level Codex orchestration instructions and custom `developer`, `styler`, and `verifier` agents. Set Luna at medium reasoning effort and a three-agent concurrency limit.
 - Added README guidance for loading the project-scoped workflow in a trusted Codex session.
 - Moved the detailed sub-agent instructions into editable Markdown files. Kept TOML files as Codex agent registrations.
