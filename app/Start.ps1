@@ -63,6 +63,7 @@ if ($setup.Tag.Animal -eq 'Fox') {
     Invoke-FoxRuntime ([bool]$FoxTest)
 } else {
     . (Join-Path $script:root 'bird/Start-Bird.ps1')
+    Start-BirdRuntime
 }
 Save-CompanionSwitch
 

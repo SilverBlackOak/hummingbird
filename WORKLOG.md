@@ -13,6 +13,8 @@
 - The PowerShell parse check and packaged build passed. The full `-InteractionTest` (including runtime-state and locked-policy probes) and `-SwitchTest` passed.
 - Grouped the shared random generator and Stopwatch under `desktopContext`. Kept the random creation and first draw order, plus the clock start point immediately before the chooser. Migrated bird, fox, and test references.
 - The PowerShell parse check, packaged build, full `-InteractionTest`, and full `-SwitchTest` passed. Search found no remaining random or animation-clock globals.
+- Added `Start-BirdRuntime` as the explicit Bird lifecycle entry point. Kept setup, callbacks, the 15 ms timer, blocking window lifetime, and cleanup in their original order.
+- The PowerShell parse check, packaged build, `-MenuTest`, `-ItemDragTest`, full `-InteractionTest`, `-SwitchTest`, and `-SmokeTest` passed. Architect, Designer, Coder, and Manager reviews accepted the slice.
 - Added project-level Codex orchestration instructions and custom `developer`, `styler`, and `verifier` agents. Set Luna at medium reasoning effort and a three-agent concurrency limit.
 - Added README guidance for loading the project-scoped workflow in a trusted Codex session.
 - Moved the detailed sub-agent instructions into editable Markdown files. Kept TOML files as Codex agent registrations.

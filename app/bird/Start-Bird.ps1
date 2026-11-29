@@ -1,4 +1,5 @@
 ﻿
+function Start-BirdRuntime {
 $script:birdRuntime = [pscustomobject]@{
   State='idle'; StateUntil=[datetime]::MaxValue; TargetX=0.0; TargetY=0.0
   HoverUntil=[datetime]::MinValue; Facing=1; Dragging=$false
@@ -396,4 +397,5 @@ $window.Add_Loaded({
 })
 $window.Add_Closed({ End-ItemDrag $false; $tick.Stop(); $script:tray.Visible=$false; $script:tray.Dispose(); $iconBitmap.Dispose(); $iconStream.Dispose(); $trayMenu.Dispose() })
 $window.ShowDialog() | Out-Null
+}
 
